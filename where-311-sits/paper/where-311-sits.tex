@@ -45,9 +45,9 @@
 cited in the proof of IUT~III, Corollary~3.12, does not imply its conclusion}
 \author{Toshihisa Urahigashi\\
 \small\texttt{123026.urahigashi.toshihisa@gmail.com}}
-\date{Version 1.2.1 --- 10 November 2026\\[3pt]
+\date{Version 1.2.2 --- 16 November 2026\\[3pt]
 \small ORCID \href{https://orcid.org/0009-0004-0460-6242}{\texttt{0009-0004-0460-6242}}\\
-\small \href{https://doi.org/10.5281/zenodo.24104932}{doi:10.5281/zenodo.24104932}}
+\small \href{https://doi.org/10.5281/zenodo.24280721}{doi:10.5281/zenodo.24280721}}
 
 \begin{document}
 \maketitle
@@ -589,8 +589,15 @@ the statement of \cite[Cor.~3.12]{IUT3} and Step (x) of the proof cite
 two statements only to justify this; by Proposition~\ref{p:horns}(c), fixing $s=1$ would
 give the conclusion whenever $\theta$ has nonzero measure. \Smark{} That a positive
 rescaling of one side alone cannot be controlled by comparisons that are invariant under it
-is \cite[Cor.~9.2]{Pajo}. \Hmark{} Here the freedom has a source, namely the two
-statements just cited.
+is \cite[Cor.~9.2]{Pajo}. \Smark{} The source states this freedom on the $q$ side: the
+theory ``remains essentially unaffected'' if the $q$-pilot prime-strip in the codomain of
+the $\Theta$-link is replaced by the one whose pilot is the $q^\lambda$-pilot for a positive
+integer $\lambda>1$ \cite[Rem.~3.11.1(ii)]{IUT3}, and \cite[Rem.~3.12.1(ii)]{IUT3} allows any
+$\lambda\in\mathbb Q_{>0}$, with the inequality $C_\Theta\ge-\lambda$ for every real
+$C_\Theta$ with $-|\log(\Thbb)|\le C_\Theta\,|\log(\qbb)|$ (for $\lambda=1$ this is the
+conclusion; in our notation, passing to the $q^\lambda$-pilot multiplies $s$ by $\lambda$).
+\Hmark{} Here the freedom has a source, namely the statements cited in this
+paragraph.
 
 \ref{c:ipl} is the degree-level content of (IPL): the output is related to the input by a
 full poly-isomorphism, which on degrees gives a positive multiple and nothing more.
@@ -808,8 +815,17 @@ parameter by its $N$-th power would do; it is a family of data, not a remark of 
 source. \Smark{} The same family is used in \cite[Theorem~3.6]{RF}, and on six explicit
 data the comparison computed in \cite[\S10]{TC} fails from $N=3$ (from $N=4$ for one
 datum).
-(\cite[Rem.~3.11.1(ii)]{IUT3} replaces only the $q$-pilot by the $q^\lambda$-pilot, which
-makes the conclusion weaker, not stronger.) The data of this family are not claimed to come
+\Smark{} \cite[Rem.~3.11.1(ii)]{IUT3} replaces only the $q$-pilot, by the $q^\lambda$-pilot for a
+positive integer $\lambda>1$, which makes the conclusion weaker.
+\cite[Rem.~3.12.1(ii)]{IUT3} allows any $\lambda\in\mathbb Q_{>0}$: the same arguments give
+$C_\Theta\ge-\lambda$, which is ``sharper, for $\lambda<1$, than the inequality obtained in
+Corollary 3.12 in the case of $\lambda=1$'', and the author adds that ``such sharper
+inequalities will not be of interest to us'', the estimates of \cite{IUT4} being unaffected
+by adding a constant of absolute value at most~$1$. Neither remark rescales the
+$\Theta$-pilot; the family above rescales both pilots and keeps their ratio. For
+$\lambda<1$ the conclusion becomes $\lambda\vol(q)\le\vol(H)$, which implies
+$\vol(q)\le\vol(H)$ because $\vol(q)<0$; so it fails wherever the conclusion fails below.
+The data of this family are not claimed to come
 from elliptic curves: for actual curves the contributions of the other places need not stay
 fixed as the valuation of the Tate parameter grows.
 
@@ -1459,6 +1475,20 @@ breaks the second. For \S\ref{s:layer}: choosing the arrow (sQ4) that does not m
 breaks the triviality of the holonomy, so it is a property of the chosen arrow and not
 automatic; removing the container bound from the (Ind3) step breaks the inclusion of the
 generated possible images in $\Poss$.
+
+\section*{Changes in version 1.2.2}
+
+This version corrects one statement about the source; no statement proved here, no count
+of the inventory and no Lean source changes. Since version 1.0.0, \S\ref{s:robust} said
+that \cite[Rem.~3.11.1(ii)]{IUT3}, which replaces only the $q$-pilot by the
+$q^\lambda$-pilot, makes the conclusion weaker, not stronger. That remark takes a positive
+integer $\lambda>1$; \cite[Rem.~3.12.1(ii)]{IUT3} allows any $\lambda\in\mathbb Q_{>0}$, and
+for $\lambda<1$ the resulting inequality $C_\Theta\ge-\lambda$ is sharper than
+\cite[Cor.~3.12]{IUT3}. The passage now says so and notes that the sharper conclusion fails
+wherever the conclusion fails in our models. Remark~\ref{r:strength} now cites both remarks
+as the source's own statement of the freedom of $s$ on the $q$ side. Remark~3.12.1 lies
+outside the range counted in \S\ref{s:step}, which ends just before it, so the inventory
+is unchanged.
 
 \section*{Changes in version 1.2.0}
 

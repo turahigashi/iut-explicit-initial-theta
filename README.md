@@ -245,7 +245,7 @@ The file names carry an older working numbering; the reports are numbered as fol
 | no reading avoids the height inequality | `reading-family/paper/reading_family.tex` | [10.5281/zenodo.23965951](https://doi.org/10.5281/zenodo.23965951) | 1.1.0, [10.5281/zenodo.24039368](https://doi.org/10.5281/zenodo.24039368) |
 | two computations | `two-computations/paper/two_computations.tex` | [10.5281/zenodo.23968298](https://doi.org/10.5281/zenodo.23968298) | 1.1.0, [10.5281/zenodo.24039369](https://doi.org/10.5281/zenodo.24039369) |
 | bridge and size | `bridge-and-size/paper/bridge_and_size.tex` | [10.5281/zenodo.23984200](https://doi.org/10.5281/zenodo.23984200) | 1.1.0, [10.5281/zenodo.24039372](https://doi.org/10.5281/zenodo.24039372) |
-| where Theorem 3.11 sits | `where-311-sits/paper/where-311-sits.tex` | [10.5281/zenodo.24028832](https://doi.org/10.5281/zenodo.24028832) | 1.2.1, [10.5281/zenodo.24104932](https://doi.org/10.5281/zenodo.24104932) |
+| where Theorem 3.11 sits | `where-311-sits/paper/where-311-sits.tex` | [10.5281/zenodo.24028832](https://doi.org/10.5281/zenodo.24028832) | 1.2.2, [10.5281/zenodo.24280721](https://doi.org/10.5281/zenodo.24280721) |
 | three tiers of indeterminacy | `three-tiers/paper/three_tiers.tex` | [10.5281/zenodo.24042999](https://doi.org/10.5281/zenodo.24042999) | 1.0.0, [10.5281/zenodo.24043000](https://doi.org/10.5281/zenodo.24043000) |
 | to the edge of the log-shell | `log-shell-edge/paper/log_shell_edge.tex` | [10.5281/zenodo.24050444](https://doi.org/10.5281/zenodo.24050444) | 1.1.0, [10.5281/zenodo.24057859](https://doi.org/10.5281/zenodo.24057859) |
 | forgetting and completeness | `forgetting-completeness/paper/forgetting-completeness.tex` | [10.5281/zenodo.24135420](https://doi.org/10.5281/zenodo.24135420) | 1.1.5, [10.5281/zenodo.24210290](https://doi.org/10.5281/zenodo.24210290) |
@@ -527,8 +527,8 @@ The files in `fourteen-levels/` are licensed under CC BY 4.0.
 ## Where Theorem 3.11 sits (November 2026)
 
 **Where Theorem 3.11 sits: the log-volume content of the results cited in the proof of IUT III, Corollary 3.12, does
-not imply its conclusion.** `where-311-sits/paper/where-311-sits.pdf` (24 pages), version 1.1.1, DOI
-[10.5281/zenodo.24044582](https://doi.org/10.5281/zenodo.24044582) (all versions:
+not imply its conclusion.** `where-311-sits/paper/where-311-sits.pdf` (28 pages), version 1.2.2, DOI
+[10.5281/zenodo.24280721](https://doi.org/10.5281/zenodo.24280721) (all versions:
 [10.5281/zenodo.24028832](https://doi.org/10.5281/zenodo.24028832)).
 
 The note lists the results that Corollary 3.12 and its proof cite, states the content of the 22 that the proof uses

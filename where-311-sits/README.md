@@ -1,6 +1,6 @@
 # Where Theorem 3.11 sits: the log-volume content of the results cited in the proof of IUT III, Corollary 3.12, does not imply its conclusion
 
-Version 1.2.1, 10 November 2026 (28 pages). DOI [10.5281/zenodo.24104932](https://doi.org/10.5281/zenodo.24104932);
+Version 1.2.2, 16 November 2026 (28 pages). DOI [10.5281/zenodo.24280721](https://doi.org/10.5281/zenodo.24280721);
 all versions: [10.5281/zenodo.24028832](https://doi.org/10.5281/zenodo.24028832).
 
 The inequality of Corollary 3.12 of IUT III is obtained in Step (xi) of its proof, where the author states that he
@@ -28,6 +28,16 @@ objects.
 **We do not claim that Corollary 3.12 is false, nor anything about abc.** The result concerns what follows from the
 statements that the proof cites, including what Theorem 3.11 states about the output of its algorithm; whether the
 construction of the algorithm itself supplies the missing membership is not decided here.
+
+## Changes in 1.2.2
+
+Version 1.2.2 corrects one statement about the source. Section 5 said, since version 1.0.0, that IUT III,
+Remark 3.11.1(ii), which replaces only the q-pilot by the q^λ-pilot, makes the conclusion weaker, not stronger.
+That remark takes a positive integer λ > 1; Remark 3.12.1(ii) allows any positive rational λ, and for λ < 1 the
+resulting inequality C_Θ ≥ −λ is sharper than Corollary 3.12. The passage now says so and notes that the sharper
+conclusion fails wherever the conclusion fails in the models. Remark 3 now cites both remarks as the source's own
+statement of the freedom of the ratio s on the q side. No statement proved in the paper, no count of the
+inventory and no Lean source changes.
 
 ## Changes in 1.2.1
 
