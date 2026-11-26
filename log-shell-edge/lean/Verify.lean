@@ -126,3 +126,62 @@ axioms; see `README.md` for the list of inputs.
 #print axioms LogShellEdge.CycloData.kondoNeg_tau
 #print axioms LogShellEdge.OddKondo.kondoT_tau
 #print axioms LogShellEdge.OddKondo.lift_tau
+
+/-! ## Version 1.2.0: Sections 6.5 and 6.6 -/
+
+-- §6.5 (level `s`): the group-ring identities and the maps
+#print axioms LogShellEdge.GroupRing.c_spec_unit
+#print axioms LogShellEdge.GroupRing.relChange_psiBar
+#print axioms LogShellEdge.GroupRing.relChange_psiBar_mem
+#print axioms LogShellEdge.GroupRing.relChange_pairDiag_odd_mem
+#print axioms LogShellEdge.GroupRing.relChange_pairDiag_even_mem
+#print axioms LogShellEdge.GroupRing.relChange_diagA_mem
+#print axioms LogShellEdge.GroupRing.relChange_shear_mem
+#print axioms LogShellEdge.GroupRing.coinvMat_psiBar
+#print axioms LogShellEdge.GroupRing.coinvMat_pairDiag
+#print axioms LogShellEdge.GroupRing.coinvMat_shear2
+#print axioms LogShellEdge.GroupRing.eps_dag_inv_mul
+-- Theorem 6.14, Propositions 6.17 and 6.21 (from `realize`)
+#print axioms LogShellEdge.OddLevel.thm614
+#print axioms LogShellEdge.OddLevel.prop617
+#print axioms LogShellEdge.EvenLevel.prop617
+#print axioms LogShellEdge.EvenLevel.prop621a
+#print axioms LogShellEdge.EvenLevel.prop621b
+-- Theorem 6.5 (s = 1) in the form of the hypotheses `lift` of Sections 5–8
+#print axioms LogShellEdge.OddLevel.lift_of_thm614
+#print axioms LogShellEdge.OddLevel.lift_mem_of_thm614
+#print axioms LogShellEdge.OddLattice.cor68_of_level
+#print axioms LogShellEdge.OddLattice.rem69_of_level
+-- Lemma 6.13(ii)(iii) and Lemma 6.18 for finite group rings
+#print axioms LogShellEdge.FiniteGroupRing.adjRule_all
+#print axioms LogShellEdge.FiniteGroupRing.theta_ideal
+#print axioms LogShellEdge.FiniteGroupRing.exists_unit
+#print axioms LogShellEdge.FiniteGroupRing.exists_good_elt
+#print axioms LogShellEdge.FiniteGroupRing.aug_dagFin
+#print axioms LogShellEdge.FiniteGroupRing.dagFin_mul
+-- the linear algebra of Theorems 6.19 and 6.22
+#print axioms LogShellEdge.GenGL.dilF_mul_dilF
+#print axioms LogShellEdge.GenGL.eq_top_of_elementary
+#print axioms LogShellEdge.GenGL.exists_pair_transv
+#print axioms LogShellEdge.GenGL.eq_top_of_symplectic
+#print axioms LogShellEdge.GenGL.affGrp_le
+-- §6.6: Lemma 6.16, Theorems 6.19 and 6.22, Corollary 6.23
+#print axioms LogShellEdge.ModPModel.image_le_affK
+#print axioms LogShellEdge.ModPModel.lemma616
+#print axioms LogShellEdge.ModPModel.mem_affK_of_tau
+#print axioms LogShellEdge.affK_invariant
+#print axioms LogShellEdge.ModPModel.stable_lattices
+#print axioms LogShellEdge.OddModP.thm619
+#print axioms LogShellEdge.OddModP.cor623
+#print axioms LogShellEdge.thm619_of_inputs
+#print axioms LogShellEdge.EvenModP.thm622
+#print axioms LogShellEdge.EvenModP.cor623
+#print axioms LogShellEdge.thm622_of_inputs
+-- Theorem 6.20 (the linear algebra)
+#print axioms LogShellEdge.LieDim.finrank_tLie
+#print axioms LogShellEdge.LieDim.finrank_slPart
+#print axioms LogShellEdge.LieDim.conformal_of_normalizes
+#print axioms LogShellEdge.LieDim.not_conformal_of_red
+#print axioms LogShellEdge.LieDim.slPart_le
+#print axioms LogShellEdge.LieDim.finrank_le_of
+#print axioms LogShellEdge.LieDim.eq_tLie_iff

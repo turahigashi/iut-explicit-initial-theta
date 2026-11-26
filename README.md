@@ -247,7 +247,7 @@ The file names carry an older working numbering; the reports are numbered as fol
 | bridge and size | `bridge-and-size/paper/bridge_and_size.tex` | [10.5281/zenodo.23984200](https://doi.org/10.5281/zenodo.23984200) | 1.1.0, [10.5281/zenodo.24039372](https://doi.org/10.5281/zenodo.24039372) |
 | where Theorem 3.11 sits | `where-311-sits/paper/where-311-sits.tex` | [10.5281/zenodo.24028832](https://doi.org/10.5281/zenodo.24028832) | 1.2.2, [10.5281/zenodo.24280721](https://doi.org/10.5281/zenodo.24280721) |
 | three tiers of indeterminacy | `three-tiers/paper/three_tiers.tex` | [10.5281/zenodo.24042999](https://doi.org/10.5281/zenodo.24042999) | 1.0.0, [10.5281/zenodo.24043000](https://doi.org/10.5281/zenodo.24043000) |
-| to the edge of the log-shell | `log-shell-edge/paper/log_shell_edge.tex` | [10.5281/zenodo.24050444](https://doi.org/10.5281/zenodo.24050444) | 1.1.0, [10.5281/zenodo.24057859](https://doi.org/10.5281/zenodo.24057859) |
+| to the edge of the log-shell | `log-shell-edge/paper/log_shell_edge.tex` | [10.5281/zenodo.24050444](https://doi.org/10.5281/zenodo.24050444) | 1.2.0, [10.5281/zenodo.24572663](https://doi.org/10.5281/zenodo.24572663) |
 | forgetting and completeness | `forgetting-completeness/paper/forgetting-completeness.tex` | [10.5281/zenodo.24135420](https://doi.org/10.5281/zenodo.24135420) | 1.1.5, [10.5281/zenodo.24210290](https://doi.org/10.5281/zenodo.24210290) |
 | conditional assembly from Theorem 3.11 to Corollary 3.12 | `cor312-assembly/paper/cor312-assembly.tex` | [10.5281/zenodo.24166924](https://doi.org/10.5281/zenodo.24166924) | 1.0.3, [10.5281/zenodo.24209900](https://doi.org/10.5281/zenodo.24209900) |
 | scale preservation is not enough (profile countermodel) | `profile-independence/paper/profile-independence.tex` | [10.5281/zenodo.24195283](https://doi.org/10.5281/zenodo.24195283) | 1.0.1, [10.5281/zenodo.24209904](https://doi.org/10.5281/zenodo.24209904) |
@@ -570,8 +570,9 @@ The files in `three-tiers/` are licensed under CC BY 4.0.
 ## How far automorphisms move the ring of integers (November 2026)
 
 **How far automorphisms of a p-adic absolute Galois group move the ring of integers: to the edge of the log-shell,
-with an application to Step (v) of IUT IV.** `log-shell-edge/paper/log_shell_edge.pdf` (27 pages), version 1.1.0, DOI
-[10.5281/zenodo.24057859](https://doi.org/10.5281/zenodo.24057859) (version 1.0.0:
+with an application to Step (v) of IUT IV.** `log-shell-edge/paper/log_shell_edge.pdf` (36 pages), version 1.2.0, DOI
+[10.5281/zenodo.24572663](https://doi.org/10.5281/zenodo.24572663) (version 1.1.0:
+[10.5281/zenodo.24057859](https://doi.org/10.5281/zenodo.24057859); version 1.0.0:
 [10.5281/zenodo.24050445](https://doi.org/10.5281/zenodo.24050445)).
 
 For p odd and K/Q_p with ramification index e ≤ p − 2, the note determines the Z_p-module spanned by the images of
@@ -579,14 +580,17 @@ For p odd and K/Q_p with ramification index e ≤ p − 2, the note determines t
 congruent to 1 modulo e, so the images of 𝒪_K span the whole log-shell. In odd degree with total ramification this
 uses an automorphism, built modulo the third term of the p-central series of the wild inertia group and lifted by
 Wingberg's lifting theorem (NSW (7.5.15)), that shifts the generator x_1 of the Jannsen–Wingberg presentation towards
-x_2; for every k/Q_p of odd degree d ≥ 3 with p ∤ e (more generally, with s(k) = 1) it gives α_+(y_1) ≠ y_1, the
-element whose existence Kondo left open (arXiv:2512.09231, Remark 1.10). Application: at small places the actual
+x_2; for every k/Q_p of odd degree d ≥ 3 it gives α_+(y_1) ≠ y_1, the element whose existence Kondo left open
+(arXiv:2512.09231, Remark 1.10); when s(k) ≥ 2 the lifting uses Nishio's form of the lifting theorem along the
+descending p^s-central series. Application: at small places the actual
 (Ind1), (Ind2) reach the exact hull of `three-tiers/` without its hypotheses λ ∈ Z and (U). Two types that are not
 small are also treated: on the cyclotomic boundary (e = p − 1, μ_p ⊂ K) the images of 𝒪_K span the log-shell, and for
-K unramified over Q_2 every automorphism preserves 𝒪_K. Version 1.1.0 corrects the scope of version 1.0.0, which
-stated the result on α_+(y_1) for every k of odd degree; the proof needs s(k) = 1. The note builds on Hoshi, Hoshi–Nishio, Kondo (including
+K unramified over Q_2 every automorphism preserves 𝒪_K. For μ_p ⊄ K of odd degree, or of even degree at least 4, the image of the
+group of induced maps in GL(Λ/pΛ) is the whole affine group allowed by the preservation of traces. Version 1.2.0 adds
+the case s(k) ≥ 2 (version 1.1.0 had restricted the result on α_+(y_1) to s(k) = 1) and the image modulo p; several
+of the automorphisms used there also appear in the AnabLab knowledge base, which the note cites. The note builds on Hoshi, Hoshi–Nishio, Kondo (including
 arXiv:2605.25428), Jannsen–Wingberg, Wingberg and NSW, and Nishio (arXiv:2609.19696). **Nothing is claimed about
-Corollary 3.12 or about abc.** Many of the proofs are checked in Lean 4 with the cited results taken as hypotheses
-(`log-shell-edge/lean/`). See `log-shell-edge/README.md`.
+Corollary 3.12 or about abc.** Many of the proofs are checked in Lean 4 with the cited results (and, for Sections
+6.5–6.6, some steps of the proofs) taken as hypotheses (`log-shell-edge/lean/`). See `log-shell-edge/README.md`.
 
 The files in `log-shell-edge/` are licensed under CC BY 4.0.

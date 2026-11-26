@@ -21,18 +21,18 @@ Galois group with `φ₊(y₁) ≡ y₁ + y₂` and `φ₊(yᵢ) ≡ yᵢ` for `
 
 ## Setting (the notation of §6.2 of the note)
 
-* `R` is a ring and an algebra over a field `k`, with two `k`-algebra maps `ε, χ₀ : R → k`. In the note
-  `R = 𝔽_p[[𝒢]]` and `k = 𝔽_p` (in this file `k` is this coefficient field, not the local field of the note);
+* `R` is a ring and an algebra over a commutative ring `k`, with two `k`-algebra maps `ε, χ₀ : R → k`. In
+  §6.3 of the note `R = 𝔽_p[[𝒢]]` and `k = 𝔽_p`; in §6.5 `R = R_s = (ℤ/p^s)[[𝒢]]` and `k = ℤ/p^s` (in this
+  file `k` is this coefficient ring, not the local field of the note);
   `ε` is the augmentation, `χ₀` is the ring homomorphism `g ↦ χ₀(g)` given by the character `χ₀` of step (2),
   and `I₀ = ker χ₀`.
 * `dag : R → R` is the anti-automorphism `†` of step (2), with `g† = χ₀(g) g⁻¹` for `g ∈ 𝒢`. Each statement
   assumes only those properties of `†` that it uses; all of them hold in the note.
 * `M₁ = P/P^(2)` and `M₂ = P^(2)/P^(3)` are left `R`-modules, `B : M₁ × M₁ → M₂` is the commutator pairing and
   `π : M₁ → M₂` is the `p`-th power map. That `B` is biadditive and alternating with `B(gu, gv) = g B(u, v)`,
-  and that `π` is `R`-linear (`p` odd), are hypotheses here, as in §6.2 of the note. The note uses these
-  identities only for `s = 1` (Theorem 6.5 assumes `s(k) = 1`): the first term of `E` is then `p c x̄₂`, the
-  image of `π (c • x̄₂)`. For `s ≥ 2` the identity itself would still hold, but the lifting theorem is then not
-  available in the descending `p`-central form used in step (5) (see the remark after Theorem 6.3).
+  and that `π` is `R`-linear (`p` odd), are hypotheses here, as in §6.2 and §6.5 of the note. For `s = 1`
+  (Theorem 6.5) the first term of `E` is `p c x̄₂`, the image of `π (c • x̄₂)`; for `s ≥ 2` (Theorem 6.14)
+  `π` is the `p^s`-th power map `Π_s` of the descending `p^s`-central series and `k = ℤ/p^s`.
 * `kerSmul f M` is the submodule `(ker f) M` of `M`. Thus `kerSmul χ₀ M₂ = I₀M₂`, and `M₁ ⧸ kerSmul ε M₁` is
   the module of coinvariants of `M₁`.
 
@@ -57,7 +57,7 @@ noncomputable section
 
 namespace LogShellEdge.GroupRing
 
-variable {k R : Type*} [Field k] [Ring R] [Algebra k R]
+variable {k R : Type*} [CommRing k] [Ring R] [Algebra k R]
 
 /-! ## The submodules `(ker f) M` -/
 
@@ -104,9 +104,23 @@ end Tower
 
 /-! ## Step (3): the element `c`, and `μ`, `ν` -/
 
+/-- Step (3) over a commutative coefficient ring (Theorem 6.14, `k = ℤ/p^s`): if `ε(ρ₀) = 1`,
+`χ₀(ρ₀) = t` and `1 - t` is the unit `u`, then `c = u⁻¹ (ρ₀ - t)` satisfies `χ₀(c) = 0` and `ε(c) = 1`. -/
+theorem c_spec_unit (ε χ₀ : R →ₐ[k] k) (ρ₀ : R) (t : k) (u : kˣ) (hu : (u : k) = 1 - t)
+    (hε : ε ρ₀ = 1) (hχ : χ₀ ρ₀ = t) :
+    χ₀ (((u⁻¹ : kˣ) : k) • (ρ₀ - t • 1)) = 0 ∧ ε (((u⁻¹ : kˣ) : k) • (ρ₀ - t • 1)) = 1 := by
+  refine ⟨?_, ?_⟩
+  · simp only [map_smul, map_sub, map_one, hχ, smul_eq_mul, mul_one, sub_self, mul_zero]
+  · simp only [map_smul, map_sub, map_one, hε, smul_eq_mul, mul_one, ← hu]
+    exact Units.inv_mul u
+
+section FieldCoeff
+
+variable {K : Type*} [Field K] [Algebra K R]
+
 /-- Step (3): if `ε(ρ₀) = 1` and `χ₀(ρ₀) = t ≠ 1`, then `c = (1 - t)⁻¹ (ρ₀ - t)` satisfies `χ₀(c) = 0`
 and `ε(c) = 1`. -/
-theorem c_spec (ε χ₀ : R →ₐ[k] k) (ρ₀ : R) (t : k) (hε : ε ρ₀ = 1) (hχ : χ₀ ρ₀ = t) (ht : t ≠ 1) :
+theorem c_spec (ε χ₀ : R →ₐ[K] K) (ρ₀ : R) (t : K) (hε : ε ρ₀ = 1) (hχ : χ₀ ρ₀ = t) (ht : t ≠ 1) :
     χ₀ ((1 - t)⁻¹ • (ρ₀ - t • 1)) = 0 ∧ ε ((1 - t)⁻¹ • (ρ₀ - t • 1)) = 1 := by
   refine ⟨?_, ?_⟩
   · simp only [map_smul, map_sub, map_one, hχ, smul_eq_mul, mul_one, sub_self, mul_zero]
@@ -114,10 +128,12 @@ theorem c_spec (ε χ₀ : R →ₐ[k] k) (ρ₀ : R) (t : k) (hε : ε ρ₀ = 
     exact inv_mul_cancel₀ (sub_ne_zero.mpr (Ne.symm ht))
 
 /-- Step (3): `c ∈ I₀ = ker χ₀`. -/
-theorem c_mem_ker (χ₀ : R →ₐ[k] k) (ρ₀ : R) (t : k) (hχ : χ₀ ρ₀ = t) :
+theorem c_mem_ker (χ₀ : R →ₐ[K] K) (ρ₀ : R) (t : K) (hχ : χ₀ ρ₀ = t) :
     (1 - t)⁻¹ • (ρ₀ - t • 1) ∈ RingHom.ker χ₀ := by
   rw [RingHom.mem_ker]
   simp only [map_smul, map_sub, map_one, hχ, smul_eq_mul, mul_one, sub_self, mul_zero]
+
+end FieldCoeff
 
 /-- `μ = -c†(δ - δ†)` (step (3)). -/
 def mu (dag : R → R) (c δ : R) : R := -(dag c * (δ - dag δ))

@@ -1,0 +1,43 @@
+Theorems 6.19 and 6.22 of the note: the image of Gamma_K in GL(Lambda/p Lambda), by group orders
+Theorem 6.19 (odd degree d = 2g + 1): Sp(omega), h = diag(lambda, mu^-1) on (y_2, y_3), tr: y_1 -> y_1 + y_2
+  ok    Theorem 6.19  g = 1, p = 5: the transvections generate Sp(omega) (order 120)
+  ok    Theorem 6.19  g = 1, p = 5: |<Sp, h(2, 1)>| = 480 = |GL_2(F_5)|
+  ok    control       g = 1, p = 5: with only the h(lambda, +-lambda): order 240 = 2 |SL_2(F_5)|
+  ok    Theorem 6.19  g = 1, p = 5: |<Sp, h(2, 1), tr>| = 12000 = p^2 |GL_2(F_5)| = |A_K|
+  ok    Theorem 6.19  g = 1, p = 7: the transvections generate Sp(omega) (order 336)
+  ok    Theorem 6.19  g = 1, p = 7: |<Sp, h(3, 1)>| = 2016 = |GL_2(F_7)|
+  ok    control       g = 1, p = 7: with only the h(lambda, +-lambda): order 672 = 2 |SL_2(F_7)|
+  ok    Theorem 6.19  g = 1, p = 7: |<Sp, h(3, 1), tr>| = 98784 = p^2 |GL_2(F_7)| = |A_K|
+  ok    Theorem 6.19  g = 2, p = 3: the transvections generate Sp(omega) (order 51840)
+  ok    Theorem 6.19  g = 2, p = 3: |<Sp, h(2, 1)>| = 24261120 = |GL_4(F_3)|
+  ok    Theorem 6.19  g = 2, p = 3: |<Sp, h(2, 1), tr>| = 1965150720 = p^4 |GL_4(F_3)| = |A_K|
+  ok    Theorem 6.19  g = 2, p = 5: the transvections generate Sp(omega) (order 9360000)
+  ok    Theorem 6.19  g = 2, p = 5: |<Sp, h(2, 1)>| = 116064000000 = |GL_4(F_5)|
+  ok    control       g = 2, p = 5: with only the h(lambda, +-lambda): order 58032000000 = 2 |SL_4(F_5)|
+  ok    Theorem 6.19  g = 2, p = 5: |<Sp, h(2, 1), tr>| = 72540000000000 = p^4 |GL_4(F_5)| = |A_K|
+  ok    Theorem 6.19  g = 3, p = 3: the transvections generate Sp(omega) (order 9170703360)
+  ok    Theorem 6.19  g = 3, p = 3: |<Sp, h(2, 1)>| = 84129611558952960 = |GL_6(F_3)|
+Theorem 6.22 (even degree d): Sp on H, E1, E2, E3, U_w, T_a; |A_K| = p^(d-1) |GL_(d-1)(F_p)|
+  ok    Theorem 6.22  d = 4, p = 3: all generators lie in A_K; |<Sp, E1, E2, E3, U_w, T_a>| = 303264 = |A_K|
+  ok    Theorem 6.22  d = 4, p = 3: with the Sp of a random nondegenerate form on H: order 303264 = |A_K|
+  ok    control       d = 4, p = 3: without E1: order 303264 = |A_K|
+  ok    control       d = 4, p = 3: without E2: order 303264 = |A_K|
+  ok    control       d = 4, p = 3: without E3: order 23328, index 13 = (p^(d-1) - 1)/(p - 1) in A_K
+  ok    control       d = 4, p = 3: without U_w: order 23328, index 13 = (p^(d-1) - 1)/(p - 1) in A_K
+  ok    control       d = 4, p = 3: without T_a: order 303264 = |A_K|
+  ok    control       d = 4, p = 3: without E1 and E2: order 151632 = p^(d-1) |SL_(d-1)(F_p)|
+  ok    control       d = 4, p = 3: without E3: order 23328 = p^(d-1) |Stab(<y_1>)|
+  ok    Theorem 6.22  d = 4, p = 5: all generators lie in A_K; |<Sp, E1, E2, E3, U_w, T_a>| = 186000000 = |A_K|
+  ok    Theorem 6.22  d = 4, p = 5: with the Sp of a random nondegenerate form on H: order 186000000 = |A_K|
+  ok    control       d = 4, p = 5: without E1: order 186000000 = |A_K|
+  ok    control       d = 4, p = 5: without E2: order 186000000 = |A_K|
+  ok    control       d = 4, p = 5: without E3: order 6000000, index 31 = (p^(d-1) - 1)/(p - 1) in A_K
+  ok    control       d = 4, p = 5: without U_w: order 6000000, index 31 = (p^(d-1) - 1)/(p - 1) in A_K
+  ok    control       d = 4, p = 5: without T_a: order 186000000 = |A_K|
+  ok    control       d = 4, p = 5: without E1 and E2: order 46500000 = p^(d-1) |SL_(d-1)(F_p)|
+  ok    control       d = 4, p = 5: without E3: order 6000000 = p^(d-1) |Stab(<y_1>)|
+  ok    Theorem 6.22  d = 4, p = 7: all generators lie in A_K; |<Sp, E1, E2, E3, U_w, T_a>| = 11587955904 = |A_K|
+  ok    Theorem 6.22  d = 4, p = 7: with the Sp of a random nondegenerate form on H: order 11587955904 = |A_K|
+  ok    Theorem 6.22  d = 6, p = 3: all generators lie in A_K; |<Sp, E1, E2, E3, U_w, T_a>| = 115562653240320 = |A_K|
+  ok    Theorem 6.22  d = 6, p = 3: with the Sp of a random nondegenerate form on H: order 115562653240320 = |A_K|
+summary: 39 checks, 39 passed, 0 failed

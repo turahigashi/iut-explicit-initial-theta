@@ -5,7 +5,8 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{geometry}
 \geometry{margin=2.6cm}
-\usepackage{booktabs,array}
+\usepackage{booktabs,array,longtable}
+\setlength{\LTcapwidth}{\textwidth}
 \usepackage{enumitem}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
@@ -18,7 +19,7 @@
 \raggedbottom
 \emergencystretch=3em
 
-\newcommand{\thisdoi}{10.5281/zenodo.24057859}
+\newcommand{\thisdoi}{10.5281/zenodo.24572663}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\Q}{\mathbb{Q}}
@@ -72,7 +73,7 @@
 \title{How far automorphisms of a $p$-adic absolute Galois group\\ move the ring of integers: to the edge of the
 log-shell,\\ with an application to Step~(v) of IUT~IV}
 \author{Toshihisa Urahigashi\\\small ORCID 0009-0004-0460-6242\\\small\texttt{123026.urahigashi.toshihisa@gmail.com}}
-\date{Version 1.1.0, 9 November 2026\\\small\href{https://doi.org/\thisdoi}{doi:\thisdoi}}
+\date{Version 1.2.0, 27 November 2026\\\small\href{https://doi.org/\thisdoi}{doi:\thisdoi}}
 
 \begin{document}
 \maketitle
@@ -94,19 +95,25 @@ ramification, everything is decided by whether one line in $\Lambda/p\Lambda$, t
 move it we construct, on the quotient of $G_K$ by the third term of the descending $p$-central series of the wild
 inertia group, an automorphism that shifts the generator $x_1$ of the Jannsen--Wingberg presentation in the
 direction of $x_2$, and we lift it to $G_K$ by Wingberg's lifting theorem (NSW (7.5.15)). As a by-product, for every
-finite extension $k/\Qp$ of odd degree $d\ge3$ with $p\nmid e$ (more generally, whose maximal tamely ramified extension
-does not contain the $p^2$-th roots of unity) there is an automorphism with $\alpha_+(y_1)\ne y_1$, where $y_1$
-corresponds to the first generator. In this range this answers the point left open in Remark~1.10 of Kondo's paper,
-whether such an element exists in odd degree. It also gives automorphisms that move $(\Qp)_+\subset k$.
+finite extension $k/\Qp$ of odd degree $d\ge3$ there is an automorphism with $\alpha_+(y_1)\ne y_1$, where $y_1$
+corresponds to the first generator; when the maximal tamely ramified extension of $k$ contains the $p^2$-th roots of
+unity, we use the lifting theorem along the descending $p^s$-central series stated by Nishio. This answers the point
+left open in Remark~1.10 of Kondo's paper, whether such an element exists in odd degree. It also gives automorphisms that move $(\Qp)_+\subset k$.
 
 As an application to the holomorphic hull in Step~(v) of the proof of IUT~IV, Theorem~1.10, we show that at small
 places the actual indeterminacies (Ind1), (Ind2) always reach the exact value found in the author's earlier note;
 its hypotheses $\lambda\in\Z$ and (U) are not needed. We also determine the modules spanned by the images for two
 types that are not small, the cyclotomic boundary ($e=p-1$, $\mu_p\subset K$) and fields unramified over $\mathbb Q_2$:
-in the first the images of $\cO_K$ span the whole log-shell, in the second every automorphism preserves $\cO_K$. Among
+in the first the images of $\cO_K$ span the whole log-shell, in the second every automorphism preserves $\cO_K$.
+When $\mu_p\not\subset K$ we also determine the image of the group $\Gamma_K$ of induced maps in
+$\GL(\Lambda/p\Lambda)$ for odd degree and for even degree at least $4$: it is the whole affine group allowed by the
+preservation of traces. Some of the automorphisms used for this are also recorded in the AnabLab knowledge base. In odd degree the dimension of $\Gamma_K$ as a $p$-adic Lie group is at least $d^2-d-1$, and
+$\Gamma_K$ is open in the group of trace-preserving automorphisms of $\Lambda$ if and only if its image under the
+determinant is infinite. Among
 the bad places of the explicit initial $\Theta$-datum D109, the one above $534775081$ is of the odd-degree, totally
 ramified kind. We list remaining questions, among them the determination of the group of induced maps itself. Many of
-the proofs are checked in Lean~4, with the cited results taken as hypotheses. No claim is made about Corollary~3.12 of
+the proofs, including those of Sections~6.5 and~6.6, are checked in Lean~4, relative to hypotheses that include the
+cited results and, for Sections~6.5 and~6.6, some steps of the proofs (Section~11). No claim is made about Corollary~3.12 of
 IUT~III or the $abc$ conjecture.
 \end{abstract}
 
@@ -118,14 +125,16 @@ geometry, Jannsen--Wingberg presentation, Demu\v{s}kin groups, log-shell, inter-
 
 \subsection{Labels}
 \tagS\ a statement about a cited text; \tagP\ proved here; \tagN\ checked by an exact computation (scripts in the
-deposit); \tagH\ not proved. Many of the \tagP\ statements are checked in Lean~4, with the cited results and some
-classical facts taken as hypotheses; Table~\ref{tab:lean} in Section~\ref{s:lean} shows which statements are checked
+deposit); \tagH\ not proved. Many of the \tagP\ statements are checked in Lean~4, with the cited results, some
+classical facts and, in Sections~\ref{s:plevel}--\ref{s:modp}, some steps of the proofs taken as hypotheses; Table~\ref{tab:lean} in Section~\ref{s:lean} shows which statements are checked
 under which hypotheses.
 
 \subsection{The question}
 \tagS\ Let $p$ be an odd prime and $K/\Qp$ a finite extension. Continuous automorphisms of $G_K$ need not arise from
-field automorphisms: $G_{\Qp}$ has nontrivial outer automorphisms \cite[pp.~421--423]{NSW}, and for many $K$ the image
-of $\Aut(K)$ in $\Out(G_K)$ is not a normal subgroup \cite{HN,Kondo}. Such an $\alpha$ still induces, through the
+field automorphisms: if $[K:\Qp]>1$, then $\Out(G_K)$ is infinite \cite[Cor.~1.6(iv)]{HN}, and for many $K$ the image
+of $\Aut(K)$ in $\Out(G_K)$ is not a normal subgroup \cite{HN,Kondo}. (For $K=\Qp$, the construction of a nontrivial
+outer automorphism of $G_{\Qp}$ in \cite[pp.~421--423]{NSW} is stated in the errata of its authors to contain a
+mistake \cite{NSWerr}; see also \cite{Ishii}.) Such an $\alpha$ still induces, through the
 mono-anabelian reconstruction, a $\Qp$-linear automorphism $\alpha_+$ of $K$ \cite{Hoshi}, \cite[\S0]{Kondo}, and
 $\alpha_+$ preserves the log-shell. On the other hand, the additive group of the ring of integers $\cO_K$ has no
 group-theoretic reconstruction that works uniformly for all local fields \cite[Rem.~4.3.1(iii)]{Hoshi},
@@ -153,11 +162,12 @@ S_K(m)=\fm_K^{\lo(m)},\qquad a_K(m)=(m-1)\bmod e .
 \]
 In particular the images of $\cO_K$ span the log-shell $\fm_K^{1-e}$, and if $e\ge2$ the image of some integral
 element reaches its boundary.
-\item \tagP\ An automorphism moving $y_1$ in odd degree (Theorem~\ref{t:lift}, Corollary~\ref{c:Qp}). If $k/\Qp$ has
-odd degree $d\ge3$ and the integer $s(k)$ of \S6.2 is $1$ ($p$ odd; this holds whenever $p\nmid e$), there is
-$\varphi\in\Aut(G_k)$ with $\varphi_+(y_1)\equiv y_1+y_2$ and $\varphi_+(y_i)\equiv y_i$ ($i\ge2$) modulo $p\Lambda$.
-In particular, in this range the element asked for in Kondo's Remark~1.10 exists, and so do automorphisms that move
-$(\Qp)_+$.
+\item \tagP\ An automorphism moving $y_1$ in odd degree (Theorems~\ref{t:lift} and~\ref{t:Cs},
+Corollary~\ref{c:Qp}). If $p$ is odd and $k/\Qp$ has odd degree $d\ge3$, there is $\varphi\in\Aut(G_k)$ with
+$\varphi_+(y_1)\equiv y_1+y_2$ and $\varphi_+(y_i)\equiv y_i$ ($i\ge2$) modulo $p\Lambda$. The lifting uses
+Theorem~\ref{t:wingberg} when the integer $s(k)$ of \S6.2 is $1$ (which holds whenever $p\nmid e$), and
+Theorem~\ref{t:nishio} when $s(k)\ge2$. In particular the element asked for in Kondo's Remark~1.10 exists, and so do
+automorphisms that move $(\Qp)_+$.
 \item \tagP\ The steps leading there: the case of even degree and of odd degree with $f\ge2$
 (Theorem~\ref{t:exact}); in odd degree with total ramification, the reduction of the remaining case to a question
 about one line $\ell_0$, and further about the line of the generator $x_1$ of the presentation
@@ -171,21 +181,36 @@ $\mathbb Q_2$, every induced map preserves every $\fm_K^m$, and hence $\cO_K$ (T
 the group of principal units that have $p$-th roots in the unramified extension of degree $p$ is determined by the
 group (Lemma~\ref{l:CK}). For small $K$ of odd degree and on the cyclotomic boundary we also determine the union of the
 images itself (Proposition~\ref{p:unions}).
+\item \tagP\ The image of the group of induced maps modulo $p$ (\S\ref{s:modp}). If $\mu_p\not\subset K$ and
+$[K:\Qp]$ is odd, or even and at least $4$, the image of $\Gamma_K$ in $\GL(\Lambda/p\Lambda)$ is the whole affine group
+$(W/pW)\rtimes\GL(W/pW)$ ($W=\Lambda\cap\ker\Tr$) allowed by the preservation of traces (Theorems~\ref{t:modp}
+and~\ref{t:modpeven}). This answers the third part of Question~\ref{q:group},
+except for $d=2$. In odd degree $\dim\Gamma_K\ge d^2-d-1$,
+and $\Gamma_K$ is an open subgroup of the group $T_K$ of trace-preserving automorphisms of $\Lambda$ if and only if the
+image of the determinant is infinite (Theorem~\ref{t:dim}). The only lattices between $p\Lambda$ and $\Lambda$ preserved
+by $\Gamma_K$ are $p\Lambda$, $W+p\Lambda$ and $\Lambda$ (Corollary~\ref{c:lattices}).
 \end{enumerate}
 
 \subsection{What is not claimed}
 \begin{itemize}
-\item The group $\Gamma_K$ of induced maps itself is not determined; only the modules spanned by the images of the
-lattices $\fm_K^m$ (and, in some cases, the unions of the images) are. Section~\ref{s:questions} lists this as a
-remaining question.
+\item The group $\Gamma_K$ of induced maps itself is not determined; we determine only the modules spanned by the
+images of the lattices $\fm_K^m$ (and, in some cases, the unions of the images) and, for $\mu_p\not\subset K$, the image
+modulo $p$ (\S\ref{s:modp}). Whether $\Gamma_K$ equals $T_K$, or is an open subgroup of it, is listed in
+Section~\ref{s:questions} as a remaining question.
 \item (1) and (4) concern only small $K$ ($p$ odd, $e\le p-2$). (5) and Remark~\ref{r:pminus1} also treat $e=p-1$ and
 fields unramified over $\mathbb Q_2$, but no statement about the lattices is made when $p=2$ and $K$ is ramified, or
 when $p$ is odd and $e\ge p$.
-\item The $\varphi$ of (2) is explicit only modulo the second term of the descending $p$-central series of the wild
-inertia group; its existence as an automorphism of $G_k$ rests on Wingberg's lifting theorem
-(Remark~\ref{r:explicit}). (2) is proved only for $s(k)=1$; the case $s(k)\ge2$, which occurs only when $p\mid e$, is
-not proved (Remark~\ref{r:sge2}). Version~1.0.0 stated it including this case (see the section on changes at the
-end).
+\item The $\varphi$ of (2) is explicit only modulo the second term of the descending $p$-central series (for
+$s(k)\ge2$, the $p^s$-central series) of the wild inertia group; its existence as an automorphism of $G_k$ rests on a
+lifting theorem (Remark~\ref{r:explicit}). The case $s(k)\ge2$ of (2), which occurs only when $p\mid e$, and the case
+$s(K)\ge2$ of (6) rest on the lifting theorem along the descending $p^s$-central series stated by Nishio
+(Theorem~\ref{t:nishio}), whose proof has not been checked here. Version~1.0.0 stated (2) including the case
+$s(k)\ge2$ with an incorrect proof, and version~1.1.0 restricted it to $s(k)=1$ (Remark~\ref{r:sge2} and the sections
+on changes at the end).
+\item The automorphisms constructed in \S\S\ref{s:plevel}--\ref{s:modp} (Theorem~\ref{t:Cs},
+Propositions~\ref{p:diag} and~\ref{p:even}) and Lemma~\ref{l:levels}(i)--(v) are of the same kind as, and in part the
+same as, entries of the AnabLab knowledge base added on 16--24 November 2026 \cite{AnabLab}
+(Section~\ref{s:prior}); no novelty is claimed for them.
 \item The upper bound $S_K(m)\subseteq\fm_K^{\lo(m)}$ follows at once from the invariance of $\Lambda$ and is not new
 (Proposition~\ref{p:upper}). The automorphisms of free groups that move the pairs (Section~\ref{s:pairs}) are
 elementary and are the classical constructions for mapping class groups \cite[Rem.~2.16, Thm.~2.17]{Kondo},
@@ -299,8 +324,10 @@ x_0^{-\sigma}\,(x_0,\tau)^{\beta(\sigma)^{-1}}\,x_1^{p^s}\,[x_1,x_2][x_3,x_4]\cd
 x_0^{-\sigma}\,(x_0,\tau)^{\beta(\sigma)^{-1}}\,x_1^{p^s}\,[x_1,x_1'][x_2,x_3]\cdots[x_{d-1},x_d] & (d\ \text{odd}).
 \end{cases}
 \]
-Here $\beta$ is a lifting to $\Zp^{\times}$ of the character $\alpha$ by which $\cG$ acts on $\mu_{p^s}$, or of its
-inverse (the conventions differ in the literature), $(x_0,\tau)$ is a twisted product formed from $x_0$ and $\tau$,
+Here $\beta$ is a lifting to $\Zp^{\times}$ of $\alpha^{-1}$, where $\alpha$ is the character by which $\cG$ acts
+on $\mu_{p^s}$ \cite[Thm.~2]{JW} (in \cite[1.2]{JW} the character of the formation, here $\alpha^{-1}$, is itself
+called $\alpha$; NSW state the theorem with a lifting of $\alpha$ \cite[p.~420]{NSW}; see step (2) of the proof of
+Theorem~\ref{t:lift}), $(x_0,\tau)$ is a twisted product formed from $x_0$ and $\tau$,
 and $x_1'$ is a word formed from $x_1$, $\sigma_2=\sigma^{\pi_2}$ and $\tau_2=\tau^{\pi_2}$, where $\pi_\ell\in\widehat\Z$
 is the idempotent with $\pi_\ell\widehat\Z=\Z_\ell$ \cite[pp.~71--75]{JW}. The closed normal subgroup generated by
 $x_0,\dots,x_d$ corresponds to the wild inertia group $P_K$.
@@ -599,7 +626,7 @@ the outermost lattice $\fm^{\lo(m)}$ of that block. The moves from exponents div
 $\cO_K=\fm^0$), drawn dashed, need the lifting of Section~\ref{s:odd} exactly when $d=e$ is odd.}\label{fig:ladder}
 \end{figure}
 
-\section{Moving the first generator in odd degree}\label{s:odd}
+\section{Automorphisms moving the first generator, and the image modulo \texorpdfstring{$p$}{p}}\label{s:odd}
 
 \subsection{The dichotomy and a reduction}
 In this subsection $K$ is small, $d=e\ge3$ is odd and $f=1$. By the periodicity of Proposition~\ref{p:upper} it
@@ -668,7 +695,9 @@ $G_k/V$. Then there is an automorphism $\varphi$ of $G_k$ that coincides with $\
 \cite[Satz~2]{Wi}, \cite[Thm.~7.5.15]{NSW}, \cite[Prop.~2.6]{Nishio26}.
 \end{theorem}
 
-\tagS\ NSW use this theorem to construct nontrivial outer automorphisms of $G_{\Qp}$ \cite[pp.~421--423]{NSW}.
+\tagS\ NSW use this theorem in a construction of nontrivial outer automorphisms of $G_{\Qp}$
+\cite[pp.~421--423]{NSW}; the errata of NSW state that this construction contains a mistake (noticed by S.~Ishii)
+\cite{NSWerr}; Ishii's argument is in \cite{Ishii}. The errata do not list a correction to (7.5.15) itself.
 Nishio uses it to construct finite subgroups of $\Aut(G_k)$ acting on the pairs $(x_2,x_3),\dots$
 \cite[Prop.~2.6]{Nishio26}. Here we construct an automorphism that preserves the relation itself at the third level
 and lift it by this theorem.
@@ -676,20 +705,23 @@ and lift it by this theorem.
 \medskip\noindent\tagS\,\tagP\ \textbf{A remark on $s$.} NSW state (7.5.15) with the descending $p$-central series,
 after noting that Wingberg's statement was not correct as stated. Nishio states the same theorem, for $s=s(k)$, with the
 descending $p^s$-central series $H^{p,i+1,s}=(H^{p,i,s})^{p^s}[H,H^{p,i,s}]$ \cite[Prop.~2.6]{Nishio26}. For $s=1$ the
-two agree, and this note uses only this case. For $s\ge2$ the form with the descending $p$-central series cannot be
+two agree. Sections~6.3 and~6.4 use this case; for $s\ge2$, Section~\ref{s:plevel} uses the form of Nishio
+(Theorem~\ref{t:nishio}). For $s\ge2$ the form with the descending $p$-central series cannot be
 used. For example (in even degree), for $k=\Qp(\zeta_{p^2})$, where $s=2$, the map $x_1\mapsto x_1x_2$ (the other
 generators fixed) gives an automorphism of $G_k/V^{(3)}$ that is the identity on $G_k/V$ (as $x^{p^2}\in V^{(3)}$ and
 $[x_1x_2,x_2]\equiv[x_1,x_2]\pmod{V^{(3)}}$). An automorphism of $G_k$ that coincides with it modulo $V^{(2)}$ would
 induce the same map on $G_k^{\mathrm{ab}}/p$ (as $V^{(2)}\subseteq G_k^p[G_k,G_k]$), and so would move the line in
 $G_k^{\mathrm{ab}}/p$ spanned by the image of the torsion subgroup; but automorphisms of $G_k$ preserve this line, so
-no such automorphism exists.
+no such automorphism exists. The same failure, for $\Qp(\zeta_{p^2})$, is also proved, with the involution $x_i\mapsto x_i^{-1}$ ($i\ge1$)
+instead of $x_1\mapsto x_1x_2$, in an entry of the AnabLab knowledge base added on 19 November 2026 \cite[``Ordinary $p$-central truncation does not suffice for local Galois
+lifting'']{AnabLab}.
 
 \medskip\noindent\textbf{Notation.} Write $F=F(d+1,\cG)=P\rtimes\cG$, where $P$ is the free pro-$p$ operator group
 with operator domain $\cG$ on the free generators $x_0,\dots,x_d$ \cite[p.~74]{JW}. Then $G_k=F/\langle\!\langle
 r\rangle\!\rangle$, and $V$ is the image of $P$. Let $P^{(i)}$ be the descending $p$-central series of $P$, and put
 $M_1=P/P^{(2)}$, $M_2=P^{(2)}/P^{(3)}$. The group $\cG$ acts from the left by conjugation, $g\cdot x=gxg^{-1}$ (the
 convention $y^x=xyx^{-1}$ of \cite{JW}), making both into modules over $R:=\Fp[[\cG]]$; $M_1$ is free on
-$\xb_0,\dots,\xb_d$. As $p$ is odd, the $p$-th power gives an $R$-linear map $M_1\to M_2$, and the commutator gives
+$\xb_0,\dots,\xb_d$. As $p$ is odd, the $p$-th power gives an $R$-linear map $\Pi\colon M_1\to M_2$, and the commutator gives
 an alternating bilinear map $B\colon M_1\times M_1\to M_2$ with $B(gu,gv)=g\,B(u,v)$ for $g\in\cG$. Let
 $\varepsilon\colon R\to\Fp$ be the augmentation.
 
@@ -712,23 +744,27 @@ if $p\nmid e$). Fix Jannsen--Wingberg generators and put $y_i=\log\rec_k^{-1}(x_
 \[
 \varphi_+(y_1)\equiv y_1+y_2,\qquad\varphi_+(y_i)\equiv y_i\quad(2\le i\le d)\pmod{p\Lambda},
 \]
-where $\Lambda=\log U^1_k$. In particular $\varphi_+(y_1)\ne y_1$.
+where $\Lambda=\log U^1_k$. In particular $\varphi_+(y_1)\ne y_1$. For $s(k)\ge2$ see Theorem~\ref{t:Cs}.
 \end{theorem}
 
 \begin{proof}
 We use the notation of \S6.2.
 
 \emph{(1) The effect of adjusting $x_0$.} For $z\in P^{(2)}$, replacing $x_0$ by $x_0z$ changes $r$ modulo $P^{(3)}$
-into $r\cdot\theta\bar z$. Indeed, $z$ is central modulo $P^{(3)}$, so the $x_0$-part
-$x_0^{-\sigma}(x_0,\tau)^{\beta(\sigma)^{-1}}$ of $r$ changes linearly in $z$, with the coefficient $\theta$ of
-Proposition~\ref{p:linear}(iii); the remaining part $x_1^{p}[x_1,x_1'][x_2,x_3]\cdots$ does not involve $x_0$.
+into $r\cdot\theta\bar z$. Indeed, $z$ is central modulo $P^{(3)}$, and the computation of the
+linear part of the twisted product \cite[2.3]{JW}, which gives Proposition~\ref{p:linear}(iii), applies to the central
+element $z$ and gives $(x_0z,\tau)\equiv(x_0,\tau)\cdot e'\bar z\pmod{P^{(3)}}$ (written additively in $M_2$). So the
+$x_0$-part $x_0^{-\sigma}(x_0,\tau)^{\beta(\sigma)^{-1}}$ of $r$ changes by $(-\sigma+\beta(\sigma)^{-1}e')\bar z
+=\theta\bar z$; the remaining part $x_1^{p}[x_1,x_1'][x_2,x_3]\cdots$ does not involve $x_0$.
 
 \emph{(2) The character and the ideal.} $\theta R$ is a two-sided ideal of $R$ of codimension $1$. Indeed, $e'$ is a
 central idempotent and $\theta R=(1-e')\sigma R+(b-\sigma)e'R=(1-e')R+(b-\sigma)e'R$ with $b=\beta(\sigma)^{-1}\bmod
 p$; in $e'R=e'\,\Fp[[\langle\sigma\rangle]]$ the element $b-\sigma$ generates the kernel of the character
 $\sigma\mapsto b$. So $\theta R$ is the kernel $I_0$ of the augmentation of the character $\chi_0\colon\sigma\mapsto
-b$, $\tau\mapsto\beta(\tau)^{-1}$ (modulo $p$). Since $\beta$ is a lifting of $\alpha$ or of $\alpha^{-1}$ (the
-conventions differ: \cite[pp.~74--75]{JW}, \cite[p.~420]{NSW}), $\chi_0=\alpha^{\pm1}\bmod p$. As $d$ is odd,
+b$, $\tau\mapsto\beta(\tau)^{-1}$ (modulo $p$). In the convention of Jannsen and Wingberg, $\beta$ is a
+lifting of $\alpha^{-1}$ \cite[Thm.~2]{JW}, so $\chi_0=\alpha\bmod p$; the twisted product $\langle x_0,\tau\rangle$
+of NSW is written with $h=\alpha(\tau)$, where $\zeta^{\tau}=\zeta^h$ \cite[pp.~419--420]{NSW}, and has the same
+linear part (version~1.1.0 wrote $\chi_0=\alpha^{\pm1}$). As $d$ is odd,
 $\mu_p\not\subset k$, so $\chi_0$ is nontrivial. Extend $g^{\dagger}:=\chi_0(g)g^{-1}$ to an anti-automorphism of $R$.
 For $g\in\cG$ we have $B(gu,v)=g\,B(u,g^{-1}v)\equiv\chi_0(g)B(u,g^{-1}v)=B(u,g^{\dagger}v)\pmod{I_0M_2}$, hence
 \[
@@ -738,31 +774,33 @@ B(au,v)\equiv B(u,a^{\dagger}v)\pmod{I_0M_2}\qquad(a\in R).
 \emph{(3) The map.} Choose $\rho_0\in\cG$ with $\chi_0(\rho_0)\ne1$ and put
 $c:=(\rho_0-\chi_0(\rho_0))/(1-\chi_0(\rho_0))\in R$. Then $\varepsilon(c)=1$ and $c\in I_0$. Put
 $\mu:=-c^{\dagger}(\delta-\delta^{\dagger})$ and $\nu:=-c^{\dagger}\delta c$. As $\varepsilon(c^{\dagger})=\chi_0(c)=0$,
-we have $\varepsilon(\mu)=\varepsilon(\nu)=0$. Define the automorphism $\psi$ of $F$ to fix
-$\sigma,\tau,x_0,x_2,x_4,\dots,x_d$ and
+we have $\varepsilon(\mu)=\varepsilon(\nu)=0$. Define the endomorphism $\psi$ of $F$ to fix
+$\sigma$, $\tau$ and the generators other than $x_1,x_3$, and
 \[
 \psi(x_1)=x_1\cdot w_c,\qquad\psi(x_3)=x_3\cdot w_\mu\,w_\nu ,
 \]
 where $w_c,w_\mu,w_\nu\in P$ are elements with images $c\,\xb_2$, $\mu\,\xb_1$ and $\nu\,\xb_2$ in $M_1$. As
-$\psi$ is unipotent on $M_1$, it is an automorphism of $F$.
+$\psi$ is unipotent (hence invertible) on $M_1$, it is surjective on $P$.
 
 \emph{(4) The change of the relation.} Modulo $P^{(3)}$ we have $\psi(r)\,r^{-1}\equiv E$ with $E\in M_2$ equal to
 \[
-E=p\,c\,\xb_2+B(\xb_1,\delta c\,\xb_2)+B(c\,\xb_2,\delta\xb_1)+B(c\,\xb_2,\delta c\,\xb_2)
+E=\Pi(c\,\xb_2)+B(\xb_1,\delta c\,\xb_2)+B(c\,\xb_2,\delta\xb_1)+B(c\,\xb_2,\delta c\,\xb_2)
 +B(\xb_2,\mu\,\xb_1)+B(\xb_2,\nu\,\xb_2)
 \]
 (here $s=1$; as $p$ is odd, $(uv)^p\equiv u^pv^p$). By the rule of (2) and the alternation of $B$, modulo $I_0M_2$,
 \[
-E\equiv p\,c\,\xb_2+B\bigl(\xb_2,(c^{\dagger}\delta-c^{\dagger}\delta^{\dagger}+\mu)\xb_1\bigr)
-+B\bigl(\xb_2,(c^{\dagger}\delta c+\nu)\xb_2\bigr)=p\,c\,\xb_2\equiv0,
+E\equiv\Pi(c\,\xb_2)+B\bigl(\xb_2,(c^{\dagger}\delta-c^{\dagger}\delta^{\dagger}+\mu)\xb_1\bigr)
++B\bigl(\xb_2,(c^{\dagger}\delta c+\nu)\xb_2\bigr)=c\,\Pi(\xb_2)\equiv0,
 \]
 the last step because $c\in I_0$. So $E\in I_0M_2=\theta M_2$, and there is $\zeta\in M_2$ with $\theta\zeta=-E$. Let
 $z\in P^{(2)}$ lift $\zeta$, and let $\psi'$ be $\psi$ with $x_0\mapsto x_0z$ instead of $x_0\mapsto x_0$. By (1),
 $\psi'(r)\equiv r\pmod{P^{(3)}}$.
 
-\emph{(5) The lifting.} $\psi'$ fixes $\cG$ and preserves the normal closure of $r$ and $P^{(3)}$ (and so does its
-inverse). Since $G_k=F/\langle\!\langle r\rangle\!\rangle$ and $V^{(3)}$ is the image of $P^{(3)}$, $\psi'$ induces an
-automorphism of $G_k/V^{(3)}$ that is the identity on $G_k/V$. By Theorem~\ref{t:wingberg} there is
+\emph{(5) The lifting.} $\psi'$ fixes $\cG$, is surjective on $P$, and maps $\langle\!\langle
+r\rangle\!\rangle P^{(3)}$ into itself. Since $G_k=F/\langle\!\langle r\rangle\!\rangle$ and $V^{(3)}$ is the image of
+$P^{(3)}$, $\psi'$ induces a surjective endomorphism of $G_k/V^{(3)}$ that is the identity on $G_k/V$. As
+$G_k/V^{(3)}$ is topologically finitely generated, this is an automorphism (a surjective endomorphism of a topologically finitely
+generated profinite group is injective; version~1.1.0 only said ``and so does its inverse''). By Theorem~\ref{t:wingberg} there is
 $\varphi\in\Aut(G_k)$ that coincides with it modulo $V^{(2)}$.
 
 \emph{(6) Computing $\varphi_+$.} On $V/V^{(2)}$, $\varphi$ acts by $\xb_1\mapsto\xb_1+c\,\xb_2$,
@@ -798,15 +836,14 @@ $e\mid m$, which is Corollary~\ref{c:O3} together with Theorem~\ref{t:dichotomy}
 \end{proof}
 
 \begin{corollary}[$(\Qp)_+$ is moved]\label{c:Qp}
-\tagP\ Let $p$ be an odd prime and $k/\Qp$ a finite extension of odd degree $d\ge3$ with $s(k)=1$ (not necessarily
-small; $s(k)=1$ if $p\nmid e$). Then there is $\alpha\in\Aut(G_k)$ with $\alpha_+\bigl((\Qp)_+\bigr)\cap(\Qp)_+=0$.
+\tagP\ Let $p$ be an odd prime and $k/\Qp$ a finite extension of odd degree $d\ge3$ (not necessarily small). Then there is $\alpha\in\Aut(G_k)$ with $\alpha_+\bigl((\Qp)_+\bigr)\cap(\Qp)_+=0$.
 \end{corollary}
 \begin{proof}
 As $d$ is odd, $\mu_p\not\subset k$; the proof of Lemma~\ref{l:basis} goes through, and $y_1,\dots,y_d$ is a
 $\Zp$-basis of $\Lambda=\log U^1_k$. By \cite[Thm.~1.3]{Kondo},
 $W:=\Lambda\cap\ker\Tr=\langle y_2,\dots,y_d\rangle_{\Zp}$. Write $(\Qp)_+\cap\Lambda=\Zp u$ with $u$ primitive and
 $u=c'y_1+w'$ with $c'\in\Zp$, $w'\in W$; as $\Tr(u)\ne0$, $c'\ne0$. (a) If $c'\in\Zp^{\times}$, the $\varphi$ of
-Theorem~\ref{t:lift} gives $\varphi_+(u)\equiv u+c'y_2\not\equiv u\pmod{p\Lambda}$. Since $\varphi_+$ preserves the
+Theorem~\ref{t:lift} (if $s(k)=1$) or of Theorem~\ref{t:Cs} gives $\varphi_+(u)\equiv u+c'y_2\not\equiv u\pmod{p\Lambda}$. Since $\varphi_+$ preserves the
 trace, $\varphi_+(u)\in\Qp u$ would force $\varphi_+(u)=u$, a contradiction. (b) If $c'\in p\Zp$, then $w'\notin pW$,
 and some basis element $v$ of a pair has $\ip{w'}v\in\Zp^{\times}$. The transvection $T_v$ of
 Proposition~\ref{p:gens}(b) fixes $y_1$, and $T_v(u)=u+\ip{w'}v\,v$; comparing coefficients of $y_1$ shows
@@ -815,13 +852,11 @@ $T_v(u)\notin\Qp u$. In both cases the two lines are distinct, so they meet in $
 
 \begin{remark}[Kondo's question]\label{r:kondo}
 \tagP\ The $\varphi$ of Theorem~\ref{t:lift} satisfies $\varphi_+(y_1)\ne y_1$; this is the element whose existence in
-odd degree Kondo left open \cite[Rem.~1.10]{Kondo} (answered here for $s(k)=1$; for $s(k)\ge2$ see
-Remark~\ref{r:sge2}). In the proof of Kondo's Theorem~1.9 (for even $d_k$ and
+odd degree Kondo left open \cite[Rem.~1.10]{Kondo} (for $s(k)\ge2$ by Theorem~\ref{t:Cs}). In the proof of Kondo's Theorem~1.9 (for even $d_k$ and
 absolutely Galois $k$, a representation built from a Lubin--Tate character is not Aut-intrinsically Hodge--Tate) the
 parity of the degree enters only through the automorphism $\varphi$ of \cite[Lemma~1.5]{Kondo}, and the property used there is
 $\varphi_+\bigl((\Qp)_+\bigr)\cap(\Qp)_+=0$ \cite[proof of Lemma~1.5(2)]{Kondo}. The automorphism of
-Corollary~\ref{c:Qp} has this property, so the same proof applies to absolutely Galois $k$ of odd degree $d\ge3$ with
-$s(k)=1$. The
+Corollary~\ref{c:Qp} has this property, so the same proof applies to absolutely Galois $k$ of odd degree $d\ge3$. The
 conclusion itself was proved by Kondo in a later paper, by an argument with Haar measures that does not produce
 explicit automorphisms \cite[Thm.~D]{Kondo26}. What Corollary~\ref{c:Qp} adds is the existence of elements that move
 $(\Qp)_+$ itself, and, modulo $p$, the line $\ell_0$.
@@ -829,8 +864,8 @@ $(\Qp)_+$ itself, and, modulo $p$, the line $\ell_0$.
 
 \begin{remark}\label{r:explicit}
 The $\varphi$ of Theorem~\ref{t:lift} is explicit only modulo $V^{(2)}$; its existence as an automorphism of $G_k$ comes
-from Theorem~\ref{t:wingberg}. NSW use the same theorem to construct outer automorphisms of $G_{\Qp}$
-\cite[pp.~421--423]{NSW}, and Nishio to construct finite subgroups acting on the pairs $(x_2,x_3),\dots$
+from Theorem~\ref{t:wingberg}. NSW use the same theorem in a construction of outer automorphisms of $G_{\Qp}$
+\cite[pp.~421--423]{NSW} (stated in the errata to contain a mistake \cite{NSWerr}), and Nishio to construct finite subgroups acting on the pairs $(x_2,x_3),\dots$
 \cite[Prop.~2.6]{Nishio26}; those automorphisms fix $x_0$ and $x_1$, so the line of $y_1$ is not moved. Here $x_1$ is
 shifted towards $x_2$ at the third level; the commutator terms that this creates are absorbed by $x_3$, the $p$-th
 power term and the constraint from the trace by the condition $c\in I_0$ on the twisted augmentation, and the rest by
@@ -838,12 +873,381 @@ the adjustment of $x_0$.
 \end{remark}
 
 \begin{remark}\label{r:sge2}
-\tagH\ For $k$ of odd degree with $s(k)\ge2$ (which occurs only when $p\mid e$; for example, the subfield of degree
-$p$ of $\Qp(\zeta_{p^2})$), Theorem~\ref{t:lift} is not proved here. The same construction with the descending
-$p^s$-central series, together with the lifting theorem in the form of \cite[Prop.~2.6]{Nishio26}, would presumably
-work, but this has not been checked. Version~1.0.0 of this note stated Theorem~\ref{t:wingberg} without the condition
-on $s$, and Theorem~\ref{t:lift}, Corollary~\ref{c:Qp} and Remark~\ref{r:kondo} including this case. Since $s=1$ for
-small $K$, Theorem~\ref{t:main} and Section~\ref{s:iut} are not affected.
+\tagP\ For $k$ of odd degree with $s(k)\ge2$ (which occurs only when $p\mid e$; for example, the subfield of degree
+$p$ of $\Qp(\zeta_{p^2})$), the conclusion of Theorem~\ref{t:lift} still holds (Theorem~\ref{t:Cs}). Version~1.0.0 of
+this note stated Theorem~\ref{t:wingberg} without the condition on $s$, which does not hold in general for $s\ge2$
+(the remark after Theorem~\ref{t:wingberg}), and Theorem~\ref{t:lift}, Corollary~\ref{c:Qp} and Remark~\ref{r:kondo}
+including the case $s(k)\ge2$. These three statements are true (Theorem~\ref{t:Cs}), but their proof in
+version~1.0.0 used Theorem~\ref{t:wingberg} in that form (Remark~\ref{r:pvsps}). Version~1.1.0 restricted the scope to
+$s(k)=1$; the present version gives, in \S\ref{s:plevel}, a proof by the form with the descending $p^s$-central
+series (Theorem~\ref{t:nishio}). Since $s=1$ for small $K$, Theorem~\ref{t:main} and Section~\ref{s:iut} are not
+affected.
+\end{remark}
+
+\subsection{The construction along the descending \texorpdfstring{$p^s$}{p\textasciicircum s}-central series}\label{s:plevel}
+In this subsection and the next, $s=s(k)\ge1$ is arbitrary. For $s=1$ everything below is the same as in
+\S\S6.2--6.3.
+
+\begin{theorem}[lifting along the descending $p^s$-central series]\label{t:nishio}
+\tagS\ Let $p\ne2$ and $s=s(k)$, and let $V^{p,1,s}=V$, $V^{p,i+1,s}=(V^{p,i,s})^{p^s}[V,V^{p,i,s}]$ be the
+descending $p^s$-central series of $V$. If an automorphism of $G_k/V^{p,3,s}$ induces the identity on $G_k/V$, then
+the automorphism of $G_k/V^{p,2,s}$ that it induces comes from an automorphism of $G_k$ that induces the identity on
+$G_k/V$ \cite[Prop.~2.6]{Nishio26}.
+\end{theorem}
+
+Nishio derives this from Theorem~7.5.15 of NSW with the remark after it and from Satz~2 of Wingberg
+\cite[proof of Prop.~2.6]{Nishio26}. For $s=1$ it is Theorem~\ref{t:wingberg}. Its proof has not been checked here
+(Section~\ref{s:limits}). A written proof is also in \cite[``Wingberg's lifting theorem for the $p^s$-central series
+of wild inertia'']{AnabLab}.
+
+\medskip\noindent\textbf{Notation at level $s$.} Let $P^{p,i,s}$ be the descending $p^s$-central series of $P$, and
+put $R_s:=(\Z/p^s)[[\cG]]$, $M_1^{(s)}:=P/P^{p,2,s}$ and $M_2^{(s)}:=P^{p,2,s}/P^{p,3,s}$. Then $M_1^{(s)}$ is a free
+$R_s$-module on $\xb_0,\dots,\xb_d$, and $M_2^{(s)}$ is central in $P/P^{p,3,s}$. As $p$ is odd,
+$(uv)^{p^s}\equiv u^{p^s}v^{p^s}\pmod{P^{p,3,s}}$, so the $p^s$-th power gives an $R_s$-linear map
+$\Pi_s\colon M_1^{(s)}\to M_2^{(s)}$, and the commutator gives an alternating bilinear map
+$B_s\colon M_1^{(s)}\times M_1^{(s)}\to M_2^{(s)}$ with $B_s(gu,gv)=g\,B_s(u,v)$ for $g\in\cG$. Let
+$\chi_0^{(s)}\colon\cG\to(\Z/p^s)^{\times}$ be the character $\alpha$ by which $\cG$ acts on $\mu_{p^s}$ (for $s=1$
+this is the $\chi_0$ of \S6.3), let $I_0^{(s)}$ be the kernel of its extension to a ring homomorphism
+$R_s\to\Z/p^s$, let $\dagger$ be the anti-automorphism of $R_s$ extending $g^{\dagger}:=\chi_0^{(s)}(g)g^{-1}$, and
+let $\varepsilon\colon R_s\to\Z/p^s$ be the augmentation.
+
+\begin{lemma}\label{l:levels}
+\tagP\ Assume $\mu_p\not\subset k$ (this always holds in odd degree). In even degree the relation is the one of
+Theorem~\ref{t:jw} for even $d$.
+\begin{enumerate}[label=(\roman*)]
+\item The image of $r$ in $M_1^{(s)}$ is $\theta_s\xb_0$ with $\theta_s:=-\sigma+\alpha(\sigma)e_s$, where $e_s$ is the
+idempotent of $(\Z/p^s)[[\langle\tau\rangle]]$ for the component on which $\tau$ acts by $\alpha(\tau)$; $e_s$ is
+central in $R_s$.
+\item $\theta_sR_s=R_s\theta_s=I_0^{(s)}$.
+\item For $a\in R_s$, $B_s(au,v)\equiv B_s(u,a^{\dagger}v)\pmod{I_0^{(s)}M_2^{(s)}}$.
+\item For $z\in P^{p,2,s}$, replacing $x_0$ by $x_0z$ changes $r$ modulo $P^{p,3,s}$ into $r\cdot\theta_s\bar z$.
+\item (For odd $d$.) There is $\delta\in R_s$ with $x_1'\equiv\delta\,\xb_1\pmod{P^{p,2,s}}$.
+\item $(V/V^{p,2,s})_{\cG}\cong U^1_k/(U^1_k)^{p^s}\cong\Lambda/p^s\Lambda$, with $\xb_i\mapsto\yb_i$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The computation of the linear part of the twisted product \cite[2.3]{JW} holds with coefficients in $\Zp$, so this
+follows as Proposition~\ref{p:linear}(iii) does ($\beta$ is a lifting of $\alpha^{-1}$; see step (2) of the proof of
+Theorem~\ref{t:lift}). (ii) As in step (2) of the proof of Theorem~\ref{t:lift}: $R_s=(1-e_s)R_s\times e_sR_s$; on the
+first factor $\theta_s=-\sigma$ is a unit, and on the second $\tau$ acts by $\alpha(\tau)$, so that $e_sR_s$ is a
+commutative ring generated by $\sigma$, in which $\theta_se_s=(\alpha(\sigma)-\sigma)e_s$ generates the kernel of the
+character $\sigma\mapsto\alpha(\sigma)$. (iii) For $g\in\cG$ we have
+$B_s(gu,v)=g\,B_s(u,g^{-1}v)\equiv\chi_0^{(s)}(g)B_s(u,g^{-1}v)=B_s(u,g^{\dagger}v)$ modulo $I_0^{(s)}M_2^{(s)}$, as
+$g-\chi_0^{(s)}(g)\in I_0^{(s)}$; the general case follows by linearity and continuity. (iv) As step (1) of the proof
+of Theorem~\ref{t:lift}. (v) The word $x_1'$ lies in $P$ (Proposition~\ref{p:linear}(i)) and in the closed subgroup
+generated by the $\cG$-orbit of $x_1$, so its image in $M_1^{(s)}$ lies in $R_s\xb_1$. (vi) As in the proof of
+Lemma~\ref{l:basis}, from the reciprocity map, $H_2(\cG,\Z/p^s)=0$, and the fact that $U^1_k$ is torsion-free
+($\mu_p\not\subset k$).
+\end{proof}
+
+\tagS\ Statements (i)--(v) also appear, in another notation, in the AnabLab knowledge base: (i)--(iv) in
+\cite[``Units of the tame group algebra give automorphisms of $p$-adic absolute Galois groups'', Lemma (a)--(c) and
+the Computation]{AnabLab}, and (v) in \cite[``Automorphisms of $p$-adic absolute Galois groups mixing complementary
+and surface generators'', part 1(c) and the proof of part 3]{AnabLab}.
+
+\begin{theorem}\label{t:Cs}
+\tagP\ Let $p$ be an odd prime and $k/\Qp$ a finite extension of odd degree $d\ge3$ ($s=s(k)$ arbitrary). Then there is
+an automorphism $\varphi$ of $G_k$ with
+\[
+\varphi_+(y_1)\equiv y_1+y_2,\qquad\varphi_+(y_i)\equiv y_i\quad(2\le i\le d)\pmod{p^s\Lambda}.
+\]
+In particular $\varphi_+(y_1)\ne y_1$.
+\end{theorem}
+\begin{proof}
+We follow the proof of Theorem~\ref{t:lift} with $R$, $P^{(i)}$ and $\chi_0$ replaced by $R_s$, $P^{p,i,s}$ and
+$\chi_0^{(s)}$. Choose $\rho_0\in\cG$ with $\alpha(\rho_0)\not\equiv1\pmod p$ (possible since $\mu_p\not\subset k$), and
+put $c:=(\rho_0-\alpha(\rho_0))/(1-\alpha(\rho_0))\in R_s$; here $1-\alpha(\rho_0)\in(\Z/p^s)^{\times}$,
+$\varepsilon(c)=1$ and $c\in I_0^{(s)}$. With the $\delta$ of Lemma~\ref{l:levels}(v) put
+$\mu:=-c^{\dagger}(\delta-\delta^{\dagger})$ and $\nu:=-c^{\dagger}\delta c$, and let $\psi(x_1)=x_1w_c$ and
+$\psi(x_3)=x_3w_\mu w_\nu$, the other generators being fixed, where $w_c,w_\mu,w_\nu\in P$ have images $c\,\xb_2$,
+$\mu\,\xb_1$ and $\nu\,\xb_2$ in $M_1^{(s)}$.
+
+Modulo $P^{p,3,s}$ the change of the relation is the sum of the change $\Pi_s(c\,\xb_2)=c\,\Pi_s(\xb_2)$ of the
+$p^s$-th power term and of the same commutator terms as in step (4) of the proof of Theorem~\ref{t:lift}. The former
+lies in $I_0^{(s)}M_2^{(s)}$ because $c\in I_0^{(s)}$, and the latter by Lemma~\ref{l:levels}(iii) and the
+alternation of $B_s$. By Lemma~\ref{l:levels}(ii)(iv), the map $\psi'$ obtained by adjusting $x_0$ by an element of
+$P^{p,2,s}$ satisfies $\psi'(r)\equiv r\pmod{P^{p,3,s}}$. As $\psi'$ is surjective on $P$ (it is unipotent on
+$M_1^{(s)}$), it induces a surjective endomorphism of $G_k/V^{p,3,s}$ that is the identity on $G_k/V$; since
+$G_k/V^{p,3,s}$ is topologically finitely generated, this is an automorphism. By Theorem~\ref{t:nishio} there is
+$\varphi\in\Aut(G_k)$ that coincides with it modulo $V^{p,2,s}$.
+
+On $V/V^{p,2,s}$, $\varphi$ acts by $\xb_1\mapsto\xb_1+c\,\xb_2$ and $\xb_3\mapsto\xb_3+\mu\,\xb_1+\nu\,\xb_2$, fixing
+the other $\xb_i$. Passing to $\Lambda/p^s\Lambda$ by Lemma~\ref{l:levels}(vi), the claim follows from
+$\varepsilon(c)=1$ and $\varepsilon(\mu)=\varepsilon(\nu)=0$ (as $\varepsilon(c^{\dagger})=\chi_0^{(s)}(c)=0$).
+\end{proof}
+
+\tagS\ The automorphism of this proof, along the descending $p^s$-central series, also appears in an entry of the
+AnabLab knowledge base \cite[``Automorphisms of $p$-adic absolute Galois groups mixing complementary and surface
+generators'', part 3]{AnabLab} (added on 16 November 2026, with the $p^s$-central series since 19 November 2026),
+stated modulo the Frattini subgroup of the wild inertia group; that entry does not state the consequence
+$\varphi_+(y_1)\ne y_1$. For $s=1$ it is the automorphism of Theorem~\ref{t:lift}, which is in this note since
+version~1.0.0 (8 November 2026).
+
+\begin{remark}\label{r:pvsps}
+\tagP\ In the example in the remark after Theorem~\ref{t:wingberg} ($s=2$, $x_1\mapsto x_1x_2$), the relation is
+preserved at the third level of the descending $p$-central series because $x^{p^2}\in V^{(3)}$: the $p^s$-th power
+term falls into the third level and is not seen there. Along the descending $p^s$-central series this term stays in
+the second level, and the condition $c\in I_0^{(s)}$ is needed to absorb its change. The mistake in version~1.0.0 was
+to use the lifting theorem stated with the descending $p$-central series for $s\ge2$; the statement itself holds, as
+Theorem~\ref{t:Cs} shows.
+\end{remark}
+
+\subsection{The image of the group of induced maps modulo \texorpdfstring{$p$}{p}}\label{s:modp}
+In this subsection $p$ is an odd prime and $K/\Qp$ is a finite extension of degree $d$ with $\mu_p\not\subset K$, not
+necessarily small. The proof of Lemma~\ref{l:basis} uses only that $U^1_K$ is torsion-free, and Kondo's description of
+the kernel of the trace \cite[Thm.~1.3]{Kondo} does not assume that $K$ is small. So $y_1,\dots,y_d$ is a $\Zp$-basis
+of $\Lambda=\log U^1_K$, and with the $y_\ast$ of Lemma~\ref{l:trace} and $W=\Lambda\cap\ker\Tr$ we have
+$\Lambda=\Zp y_\ast\oplus W$ and $\Tr(y_\ast)\ne0$. We use the group
+$T_K=\{g\in\GL_{\Zp}(\Lambda)\mid\Tr\circ g=\Tr\}$ of Question~\ref{q:group}. The proofs of Lemma~\ref{l:induce} and
+Proposition~\ref{p:gens} do not use that $K$ is small either, so Proposition~\ref{p:gens} holds when
+$\mu_p\not\subset K$. In even degree we use the notation of \S6.2 and \S\ref{s:plevel} with the relation of
+Theorem~\ref{t:jw} for even $d$.
+
+\begin{lemma}\label{l:TK}
+\tagP\ The image of $T_K$ in $\GL(\Lambda/p\Lambda)$ is the affine group
+\[
+A_K:=\operatorname{Hom}(\Lambda/W,W/pW)\rtimes\GL(W/pW)\cong(W/pW)\rtimes\GL(W/pW),
+\]
+where $W/pW$ is the group of translations $\yb_\ast\mapsto\yb_\ast+w$ (the identity on $W/pW$).
+\end{lemma}
+\begin{proof}
+If $\Tr\circ g=\Tr$, then $g(W)=W$, and $g$ is the identity on $\Lambda/W$, which $\Tr$ embeds into $\Qp$.
+Conversely, an element of $A_K$ lifts, along $\Lambda=\Zp y_\ast\oplus W$, to an element of $T_K$.
+\end{proof}
+
+\begin{proposition}[diagonal automorphisms of a pair]\label{p:diag}
+\tagP\ Let $a\in R_s^{\times}$, and let $(x_j,x_{j+1})$ be one of the pairs $(x_{2i},x_{2i+1})$ ($1\le i\le(d-1)/2$)
+in odd degree, or one of the pairs $(x_{2i+1},x_{2i+2})$ ($1\le i\le(d-2)/2$) in even degree. Then there is
+$\varphi\in\Aut(G_K)$ such that $\varphi_+$ acts on $\Lambda/p\Lambda$ by
+\[
+\yb_j\mapsto\varepsilon(a)\,\yb_j,\qquad\yb_{j+1}\mapsto\chi_0(a)^{-1}\,\yb_{j+1},\qquad\yb_l\mapsto\yb_l\quad
+(l\ne j,j+1),
+\]
+where $\varepsilon(a)$ and $\chi_0(a)$ are taken modulo $p$.
+\end{proposition}
+\begin{proof}
+Put $b:=(a^{\dagger})^{-1}$, and let $\psi$ be the endomorphism of $F$ that fixes $\cG$ and the generators other than
+$x_j,x_{j+1}$, and sends $x_j\mapsto w_a$ and $x_{j+1}\mapsto w_b$, where $w_a,w_b\in P$ have images $a\,\xb_j$ and
+$b\,\xb_{j+1}$ in $M_1^{(s)}$. As $\psi$ is invertible on $M_1^{(s)}$, it is surjective on $P$. Since $\psi$ moves
+neither $x_1$ nor its $p^s$-th power term, the change of the relation modulo $P^{p,3,s}$ is
+\[
+E=B_s(a\,\xb_j,b\,\xb_{j+1})-B_s(\xb_j,\xb_{j+1})\equiv B_s(\xb_j,a^{\dagger}b\,\xb_{j+1})-B_s(\xb_j,\xb_{j+1})=0
+\pmod{I_0^{(s)}M_2^{(s)}}
+\]
+by Lemma~\ref{l:levels}(iii). We adjust $x_0$ by Lemma~\ref{l:levels}(ii)(iv) and lift by Theorem~\ref{t:nishio}, as
+in the proof of Theorem~\ref{t:Cs}. On $V/V^{p,2,s}$, $\varphi$ acts by $\xb_j\mapsto a\,\xb_j$ and
+$\xb_{j+1}\mapsto b\,\xb_{j+1}$, so on $\Lambda/p\Lambda$ by $\yb_j\mapsto\varepsilon(a)\yb_j$ and
+$\yb_{j+1}\mapsto\varepsilon(b)\yb_{j+1}$; and $\varepsilon(a^{\dagger})=\sum_ga_g\chi_0(g)=\chi_0(a)$ gives
+$\varepsilon(b)=\chi_0(a)^{-1}$.
+\end{proof}
+
+\tagS\ For the pairs used in Theorems~\ref{t:modp} and~\ref{t:modpeven} ($(x_2,x_3)$ in odd degree and
+$(x_3,x_4)$ in even degree), the same automorphisms, with $a\in R_s^{\times}$ and modulo $V^{p,2,s}$, are in
+\cite[``Units of the tame group algebra give automorphisms of $p$-adic absolute Galois groups'', part 2 and the remark
+`A finer statement']{AnabLab}.
+
+\begin{lemma}\label{l:units}
+\tagP\ For any $\lambda,\mu\in\Fp^{\times}$ there is $a\in R_s^{\times}$ with $\varepsilon(a)\equiv\lambda$ and
+$\chi_0(a)\equiv\mu\pmod p$. If $\mu=1$, $a$ can be chosen with $\chi_0^{(s)}(a)=1$.
+\end{lemma}
+\begin{proof}
+Write $R=\varprojlim_U\Fp[\cG/U]$, where $U$ runs over the open normal subgroups of $\cG$ contained in $\ker\chi_0$. In
+each finite group ring $\Fp[Q]$ ($Q=\cG/U$), an element is a unit if and only if it is a unit modulo the Jacobson
+radical $J_Q$. As $\mu_p\not\subset K$, we have $\chi_0\ne\varepsilon$, and the two correspond to two distinct factors
+$\Fp$ of $\Fp[Q]/J_Q$. Let $\bar a_Q$ be the element of $\Fp[Q]/J_Q$ that is $\lambda$ in the factor of
+$\varepsilon$, $\mu$ in that of $\chi_0$, and $1$ in the other factors. A surjection $\Fp[Q']\to\Fp[Q]$ maps the
+radical into the radical and is, on the semisimple quotients, a projection onto factors, so the $\bar a_Q$ are
+compatible. For each $Q$ the set of lifts of $\bar a_Q$ to $\Fp[Q]$ is finite and nonempty, and the transition maps
+send lifts to lifts, so the inverse limit of these sets is nonempty; an element $a\in R$ of it is a unit. The kernel
+$pR_s$ of $R_s\to R$ is nilpotent, so any lift of $a$ to $R_s$ is a unit. If $\mu=1$, then
+$u:=\chi_0^{(s)}(a)\equiv1\pmod p$, and $u^{-1}a$ has the required properties.
+\end{proof}
+
+\begin{theorem}[the image modulo $p$: odd degree]\label{t:modp}
+\tagP\ If $d\ge3$ is odd ($s(K)$ arbitrary), the image of $\Gamma_K$ in $\GL(\Lambda/p\Lambda)$ equals that of $T_K$:
+\[
+\operatorname{Im}\bigl(\Gamma_K\to\GL(\Lambda/p\Lambda)\bigr)=A_K=(W/pW)\rtimes\GL(W/pW).
+\]
+\end{theorem}
+\begin{proof}
+By $\Gamma_K\subseteq T_K$ and Lemma~\ref{l:TK} the image lies in $A_K$; we show the converse. Write $d=2g+1$ and
+$W/pW=\langle\yb_2,\dots,\yb_d\rangle$, and let $\omega$ be the nondegenerate alternating form on $W/pW$ for which
+$(\yb_2,\yb_3),(\yb_4,\yb_5),\dots$ are hyperbolic pairs.
+
+(1) Reducing Kondo's $\Sp_{2g}(\Zp)\subseteq\Gamma_K$ \cite[Lemma~3.3]{Kondo26} modulo $p$, the group $\Sp(\omega)$ on
+$W/pW$ (fixing $\yb_1$) lies in the image.
+
+(2) By Proposition~\ref{p:diag} and Lemma~\ref{l:units}, for all $\lambda,\mu\in\Fp^{\times}$ the element
+$h_{\lambda,\mu}$ that is $\operatorname{diag}(\lambda,\mu^{-1})$ on $(\yb_2,\yb_3)$ and the identity on the other
+$\yb_l$ lies in the image.
+
+(3) $\GL(W/pW)$ lies in the image. If $g=1$, then $\mathrm{SL}_2=\Sp_2$, and the $h_{\lambda,1}$ give $\GL_2$. Let
+$g\ge2$. The element $h_{\lambda,1}$ is the dilation that multiplies the line $\langle\yb_2\rangle$ by $\lambda$ and
+fixes the hyperplane $\yb_3^{\perp}$, and $\yb_2\notin\yb_3^{\perp}$. As $\Sp(\omega)$ acts transitively on the pairs
+$(u,v)$ with $\omega(u,v)=1$, for every pair $(u,v)$ with $\omega(u,v)\ne0$ the dilation $D(u,v^{\perp},\lambda)$ that
+multiplies $\langle u\rangle$ by $\lambda$ and fixes $v^{\perp}$ lies in the image. Put $H=v^{\perp}$, and let $f$ be
+the linear form with $\ker f=H$ and $f(u)=1$. Then $D(u,H,\lambda)(x)=x+(\lambda-1)f(x)u$, and for $u'=u+w$ with
+$w\in H$
+\[
+D(u',H,\lambda^{-1})\circ D(u,H,\lambda)(x)=x+(1-\lambda)f(x)\,w .
+\]
+For $\lambda\ne1$ the direction $(1-\lambda)w$ runs over $H$, so all transvections fixing $H$ lie in the image. Since
+$\omega$ is nondegenerate, every hyperplane is of the form $v^{\perp}$. So the image contains all transvections, hence
+$\mathrm{SL}(W/pW)$, and with the dilations it contains $\GL(W/pW)$.
+
+(4) The $\varphi$ of Theorem~\ref{t:lift} ($s=1$) or of Theorem~\ref{t:Cs} acts modulo $p$ as the translation
+$\yb_1\mapsto\yb_1+\yb_2$. Conjugating it by elements of $\GL(W/pW)$ gives the translations $\yb_1\mapsto\yb_1+w$ for
+all $w\in W/pW$. So the image contains $A_K$.
+\end{proof}
+
+\begin{theorem}[dimension: odd degree]\label{t:dim}
+\tagP\ If $d\ge3$ is odd, then $\dim\Gamma_K\ge d^2-d-1$ as a $p$-adic Lie group ($\dim T_K=d^2-d$). The group
+$\Gamma_K$ is an open subgroup of $T_K$ if and only if the image of $\det\colon\Gamma_K\to\Zp^{\times}$ is infinite.
+Moreover $\det(\Gamma_K)$ is either an open subgroup of $\Zp^{\times}$ or exactly $\mu_{p-1}$.
+\end{theorem}
+\begin{proof}
+Write $d=2g+1$; when speaking of Lie algebras we write $W$ also for $W\otimes\Qp$. Put
+$\mathfrak t:=\operatorname{Lie}T_K=\operatorname{Hom}(\Lambda/W,W)\oplus\mathfrak{gl}(W)$, of dimension
+$(d-1)+(d-1)^2=d^2-d$ over $\Qp$, and $\mathfrak h:=\operatorname{Lie}\Gamma_K\subseteq\mathfrak t$ ($\Gamma_K$ is a
+$p$-adic Lie group \cite[Lemma~1.7]{Kondo26}); $\mathfrak h$ is a Lie subalgebra stable under
+$\operatorname{Ad}(\Gamma_K)$. We identify $\operatorname{Hom}(\Lambda/W,W)$ with $W$ through $y_1$, and write the
+elements of $\mathfrak t$ as $\bigl(\begin{smallmatrix}0&0\\x&A\end{smallmatrix}\bigr)$ ($x\in W$,
+$A\in\mathfrak{gl}(W)$) with respect to $\Lambda=\Zp y_1\oplus W$. Let $\omega$ be the alternating form on $W$ of
+Kondo's $\Sp_{2g}(\Zp)\subseteq\Gamma_K$ \cite[Lemma~3.3]{Kondo26}, which acts on $W$ and fixes $y_1$; then
+$\mathfrak h\supseteq\mathfrak{sp}(W)$. For $a\in W$ let $N_a\in\mathfrak{sp}(W)$ be $N_a(x)=\omega(a,x)a$.
+
+\emph{Splitting.} The element $-1\in\Sp(W)$ lies in $\Gamma_K$, and $\operatorname{Ad}(\operatorname{diag}(1,-1))$
+acts on $\mathfrak t$ as $-1$ on $W$ and trivially on $\mathfrak{gl}(W)$. So for $X\in\mathfrak h$ the $W$-component
+$\frac12\bigl(X-\operatorname{Ad}(\operatorname{diag}(1,-1))X\bigr)$ lies in $\mathfrak h$, and
+$\mathfrak h=(\mathfrak h\cap W)\oplus(\mathfrak h\cap\mathfrak{gl}(W))$.
+
+\emph{The component $W$.} Write the $\varphi_+$ of Theorem~\ref{t:lift} or~\ref{t:Cs} as
+$\gamma=\bigl(\begin{smallmatrix}1&0\\t&B\end{smallmatrix}\bigr)$, where $t\not\equiv0\pmod{pW}$. For
+$X=\operatorname{diag}(0,A)$ with $A\in\mathfrak{sp}(W)$,
+\[
+\operatorname{Ad}(\gamma)X=\begin{pmatrix}0&0\\-BAB^{-1}t&BAB^{-1}\end{pmatrix}\in\mathfrak h,
+\]
+and for $A=N_a$ with $\omega(a,B^{-1}t)\ne0$ its $W$-component is nonzero. So $\mathfrak h\cap W$ is a nonzero
+$\mathfrak{sp}(W)$-submodule of $W$. It is all of $W$, because for $w\ne0$ the vectors $N_a(w)=\omega(a,w)a$ span $W$.
+
+\emph{The component $\mathfrak m$.} If $g=1$, then $\mathfrak{sl}(W)=\mathfrak{sp}(W)$; let $g\ge2$. Let $X^{\ast}$
+denote the adjoint of $X$ with respect to $\omega$. Then $\mathfrak{gl}(W)=\mathfrak{sp}(W)\oplus\{X\mid X^{\ast}=X\}$,
+and $\mathfrak{sl}(W)=\mathfrak{sp}(W)\oplus\mathfrak m$ with $\mathfrak m:=\{X\mid X^{\ast}=X,\ \operatorname{tr}X=0\}$,
+which is stable under $\operatorname{ad}\mathfrak{sp}(W)$ (it is isomorphic to the kernel $\Lambda^2_0W$ of the
+contraction $\Lambda^2W\to\Qp$ with $\omega$). Let $\varphi$ be the automorphism of Proposition~\ref{p:diag} for the
+pair $(x_2,x_3)$ with $\varepsilon(a)\equiv\lambda\not\equiv1$ and $\chi_0(a)\equiv1\pmod p$ (Lemma~\ref{l:units}),
+and write $\varphi_+=\bigl(\begin{smallmatrix}1&0\\t'&B'\end{smallmatrix}\bigr)$. Then $B'\equiv h_{\lambda,1}\pmod p$
+in the notation of the proof of Theorem~\ref{t:modp}. The element $B'$ is not conformally symplectic: an element of
+$\GL_{\Zp}(W)$ that is conformally symplectic on $W\otimes\Qp$ has its multiplier in $\Zp^{\times}$, so its reduction
+modulo $p$ is conformally symplectic, whereas $h_{\lambda,1}$ multiplies $\omega(\yb_2,\yb_3)$ by $\lambda$ and fixes
+$\omega(\yb_4,\yb_5)$. On the other hand, the normalizer of $\mathfrak{sp}(W)$ in $\GL(W\otimes\Qp)$ consists of
+conformally symplectic elements: if $\operatorname{Ad}(h)$ preserves $\mathfrak{sp}(W)$, the form
+$\omega(h^{-1}\cdot,h^{-1}\cdot)$ is $\mathfrak{sp}(W)$-invariant, and an $\mathfrak{sp}(W)$-invariant bilinear form
+is $\omega(S\cdot,\cdot)$ with $S$ commuting with all $N_a$, hence with $S$ a scalar. So
+$\operatorname{Ad}(B')\mathfrak{sp}(W)\ne\mathfrak{sp}(W)$. By the splitting,
+$\operatorname{Ad}(B')\mathfrak{sp}(W)\subseteq\mathfrak h\cap\mathfrak{sl}(W)$, and as
+$\mathfrak h\supseteq\mathfrak{sp}(W)$, we get $\mathfrak h\cap\mathfrak m\ne0$. Since $\mathfrak m$ is an irreducible
+$\mathfrak{sp}(W)$-module (below), $\mathfrak h\supseteq\mathfrak m$.
+
+\emph{Irreducibility of $\mathfrak m$ ($g\ge2$).} For $u,v\in W$ put $T_{u,v}(x):=\omega(u,x)v-\omega(v,x)u$. Then
+$T_{u,v}^{\ast}=T_{u,v}$, $\operatorname{tr}T_{u,v}=2\,\omega(u,v)$, $hT_{u,v}h^{-1}=T_{hu,hv}$ for $h\in\Sp(W)$,
+$T_{u,v}=0$ if and only if $u,v$ are linearly dependent, and $[N_a,X]=T_{Xa,a}$ if $X^{\ast}=X$. The map
+$u\wedge v\mapsto T_{u,v}$ from $\Lambda^2W$ to $\{X\mid X^{\ast}=X\}$ is injective (for a basis $(b_i)$ of $W$ and
+the basis $(b_i')$ with $\omega(b_i',b_j)=\delta_{ij}$, the operator of $\sum_{i<j}\eta_{ij}\,b_i\wedge b_j$ sends
+$b_k'$ to $-\sum_j\eta_{kj}b_j$, where $\eta_{kj}:=-\eta_{jk}$ for $k>j$ and $\eta_{kk}:=0$), hence bijective, since
+both sides have dimension $g(2g-1)$. So $\mathfrak m$ is spanned by the $T_{u,v}$ with $\omega(u,v)=0$: in a
+symplectic basis $(e_i,f_i)$ these include $T_{e_i,e_j}$, $T_{f_i,f_j}$, $T_{e_i,f_j}$ ($i\ne j$) and
+$T_{e_i,f_i}-T_{e_j,f_j}=T_{e_i+e_j,f_i-f_j}+T_{e_i,f_j}-T_{e_j,f_i}$, which are the images of a spanning set of
+$\Lambda^2_0W$. Now let $U\subseteq\mathfrak m$ be a nonzero $\mathfrak{sp}(W)$-submodule and $0\ne X\in U$. If
+$T_{Xa,a}=0$ for all $a$, then $Xa\in\Qp a$ for all $a$, so $X$ is a scalar, and $X=0$ as $\operatorname{tr}X=0$. So
+$U$ contains some $T_{Xa,a}\ne0$, where $Xa$ and $a$ are linearly independent and $\omega(Xa,a)=0$ (as $X^{\ast}=X$).
+The group $\Sp(W)$ is generated by the transvections $\exp(\lambda N_a)=1+\lambda N_a$, and
+$\operatorname{Ad}(1+\lambda N_a)=\exp(\lambda\operatorname{ad}N_a)$ preserves $U$, so $U$ is stable under $\Sp(W)$.
+By Witt's theorem, $\Sp(W)$ acts transitively on the pairs of linearly independent vectors that span a totally
+isotropic plane. Hence $U$ contains all $T_{u,v}$ with $\omega(u,v)=0$, and $U=\mathfrak m$.
+
+\emph{Conclusion.} Hence $\mathfrak h\supseteq W\oplus\mathfrak{sl}(W)$, of dimension $(d-1)+(d-1)^2-1=d^2-d-1$. As
+$\mathfrak t=W\oplus\mathfrak{sl}(W)\oplus\Qp\cdot1_W$, we have $\mathfrak h=\mathfrak t$, that is, $\Gamma_K$ is open in
+$T_K$, if and only if $\mathfrak h$ contains an element whose $\mathfrak{gl}(W)$-component has nonzero trace, that is,
+if and only if the closed subgroup $\det(\Gamma_K)$ of $\Zp^{\times}$, whose Lie algebra is the image of $\mathfrak h$
+under this trace, is infinite. Finally, by Theorem~\ref{t:modp}, $\det(\Gamma_K)$ maps onto $\Fp^{\times}$ modulo $p$.
+A closed subgroup of $\Zp^{\times}$ is contained in $\mu_{p-1}$ if it is finite, and is open if it is infinite.
+\end{proof}
+
+\begin{proposition}[elements moving $\yb_1$ in even degree]\label{p:even}
+\tagP\ Let $d\ge4$ be even.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\lambda\in\Fp^{\times}$ there is $\varphi\in\Aut(G_K)$ such that $\varphi_+$ acts on $\Lambda/p\Lambda$
+by $\yb_1\mapsto\lambda\yb_1$, fixing the other $\yb_l$.
+\item There is $\varphi\in\Aut(G_K)$ such that $\varphi_+$ acts on $\Lambda/p\Lambda$ by $\yb_1\mapsto\yb_1+\yb_3$,
+fixing the other $\yb_l$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The relation is $r=x_0^{-\sigma}(x_0,\tau)^{\beta(\sigma)^{-1}}x_1^{p^s}[x_1,x_2][x_3,x_4]\cdots[x_{d-1},x_d]$
+(Theorem~\ref{t:jw}). In both cases it suffices to show that the change of the relation lies in
+$I_0^{(s)}M_2^{(s)}$; then $x_0$ is adjusted and the map is lifted as in the proof of Proposition~\ref{p:diag}.
+
+(a) Take $a\in R_s^{\times}$ with $\chi_0^{(s)}(a)=1$ and $\varepsilon(a)\equiv\lambda$ (Lemma~\ref{l:units}), put
+$b:=(a^{\dagger})^{-1}$, and let $x_1\mapsto w_a$, $x_2\mapsto w_b$. The change $(a-1)\Pi_s(\xb_1)$ of the $p^s$-th
+power term lies in $I_0^{(s)}M_2^{(s)}$ because $a-1\in I_0^{(s)}$, and the change
+$B_s(a\,\xb_1,b\,\xb_2)-B_s(\xb_1,\xb_2)$ of the commutator term by Lemma~\ref{l:levels}(iii). The action is
+$\yb_1\mapsto\varepsilon(a)\yb_1$ and $\yb_2\mapsto\chi_0(a)^{-1}\yb_2=\yb_2$.
+
+(b) Take the $c$ of the proof of Theorem~\ref{t:Cs} ($c\in I_0^{(s)}$, $\varepsilon(c)=1$), and let
+$x_1\mapsto x_1w_{c\xb_3}$ and $x_4\mapsto x_4w_{-c^{\dagger}\xb_2}$, where $w_v\in P$ has image $v$ in
+$M_1^{(s)}$. The change $c\,\Pi_s(\xb_3)$ of the $p^s$-th power term lies in $I_0^{(s)}M_2^{(s)}$, and the change of
+the commutator terms is $B_s(c\,\xb_3,\xb_2)-B_s(\xb_3,c^{\dagger}\xb_2)\equiv0$ (Lemma~\ref{l:levels}(iii)). The
+action is $\yb_1\mapsto\yb_1+\varepsilon(c)\yb_3=\yb_1+\yb_3$ and $\yb_4\mapsto\yb_4-\chi_0(c)\yb_2=\yb_4$.
+\end{proof}
+
+\tagS\ The automorphism of (b) is also in \cite[``Automorphisms of $p$-adic absolute Galois groups mixing
+complementary and surface generators'', part 2]{AnabLab}, and automorphisms that scale $x_1$ and fix $x_2$ in even
+degree also appear in \cite[``Similitude automorphisms of $p$-adic absolute Galois groups of even degree'']{AnabLab}
+(24 November 2026).
+
+\begin{theorem}[the image modulo $p$: even degree]\label{t:modpeven}
+\tagP\ If $d\ge4$ is even and $\mu_p\not\subset K$ ($s(K)$ arbitrary), the image of $\Gamma_K$ in
+$\GL(\Lambda/p\Lambda)$ is the whole of $A_K$.
+\end{theorem}
+\begin{proof}
+Here $y_\ast=y_2$ and $W/pW=\langle\yb_1\rangle\oplus H$ with $H=\langle\yb_3,\dots,\yb_d\rangle$; we use the
+alternating form of Proposition~\ref{p:gens}. (1) From Kondo's $\Sp_{d-2}(\Zp)$, which acts on
+$\langle y_3,\dots,y_d\rangle$ and fixes $y_1,y_2$ \cite[Lemma~3.3]{Kondo26}, and Proposition~\ref{p:diag}, the
+argument of (3) of the proof of Theorem~\ref{t:modp} shows that $\GL(H)$ (fixing $\yb_1,\yb_2$) lies in the image.
+(2) By Proposition~\ref{p:even}(a), the dilations of $\langle\yb_1\rangle$ lie in the image. (3) Conjugating
+Proposition~\ref{p:even}(b) by $\GL(H)$ gives all $\yb_1\mapsto\yb_1+h$ ($h\in H$). (4) The $U_w$ of
+Proposition~\ref{p:gens}(a) ($w\in\{\pm y_3,\dots,\pm y_d\}$) act on $W/pW$ by $x\mapsto x+\ip{x}{w}\yb_1$ (as
+$\ip{x}{y_1}=0$ for $x\in W$). Composing them and conjugating by $\GL(H)$ gives the linear parts of all maps
+$x\mapsto x+f(x)\yb_1$ with $f$ a linear form on $H$. The linear parts of (1)--(4) generate $\GL(W/pW)$: they contain
+$\GL(H)\times\GL(\langle\yb_1\rangle)$ and the elementary transformations between $\yb_1$ and $H$ in both
+directions. (5) Conjugating the $T_a$ of Proposition~\ref{p:gens}(a) ($\yb_2\mapsto\yb_2+\yb_1$, the identity on $W$)
+by elements of $\GL(W/pW)$ gives all translations. So the image contains $A_K$, and by Lemma~\ref{l:TK} it equals
+$A_K$.
+\end{proof}
+
+\begin{corollary}[stable lattices]\label{c:lattices}
+\tagP\ If $d\ge3$ is odd, or $d\ge4$ is even and $\mu_p\not\subset K$, then the only lattices $L$ with
+$p\Lambda\subseteq L\subseteq\Lambda$ that are preserved by $\Gamma_K$ are $p\Lambda$, $W+p\Lambda$ and $\Lambda$.
+\end{corollary}
+\begin{proof}
+Such lattices correspond to the $A_K$-invariant subspaces of $\Lambda/p\Lambda$. The group $\GL(W/pW)$ acts
+irreducibly on $W/pW$. An invariant subspace not contained in $W/pW$ contains an element of the form $\yb_\ast+w$, and
+the translations move its component in $W/pW$ arbitrarily, so it contains $W/pW$ and $\yb_\ast$. Hence the invariant
+subspaces are $0$, $W/pW$ and the whole space.
+\end{proof}
+
+\begin{remark}\label{r:modprest}
+\tagP\ Theorems~\ref{t:modp} and~\ref{t:dim} strengthen Kondo's $\Sp_{2g}(\Zp)\subseteq\Gamma_K$ and lower bound
+$2g^2+g$ for the dimension \cite[Lemma~3.3]{Kondo26} to the whole image modulo $p$ and the lower bound
+$d^2-d-1$.
+Remark~10.2 of version~1.1.0 stated as \tagH\ the expectation that the map moving the pair $(x_2,x_3)$ by
+$\xb_2\mapsto a\xb_2$, $\xb_3\mapsto(a^{\dagger})^{-1}\xb_3$ makes the image the whole right-hand side;
+Proposition~\ref{p:diag} and Theorem~\ref{t:modp} confirm it. Several of the automorphisms used in this
+subsection also appear in \cite{AnabLab} (see above); in its entries as of 26 November 2026 we did not find the image
+modulo $p$, the dimension or the stable lattices. What remains is the image modulo $p$ in even degree
+$d=2$, the dimension in even degree, and whether $\Gamma_K$ is an open subgroup of $T_K$ (in odd degree, by
+Theorem~\ref{t:dim}, whether the image of the determinant is infinite).
 \end{remark}
 
 \section{Application to Step (v) of IUT IV}\label{s:iut}
@@ -1223,25 +1627,40 @@ the generators of the Jannsen--Wingberg presentation \cite[Thm.~1.3]{Kondo}, giv
 moving $(\Qp)_+$ \cite[Lemma~1.5]{Kondo}, and shows that $\Sp_{2g}(\Zp)$ lies in the image of the induced maps
 \cite[proof of Thm.~2.19]{Kondo}, \cite[Lemma~3.3]{Kondo26}. The maps and arguments of Sections~\ref{s:pairs}
 and~\ref{s:exact} are of the same kind; this note combines them on the integral basis to determine the movement of
-the lattices.
+the lattices. Theorems~\ref{t:modp} and~\ref{t:dim} strengthen Kondo's $\Sp_{2g}(\Zp)\subseteq\Gamma_K$ and lower
+bound $2g^2+g$ for the dimension to the whole image modulo $p$ and the lower bound
+$d^2-d-1$.
 \item \tagS\ The question in odd degree. Kondo wrote that it was not clear whether an $\alpha$ with
 $\alpha_+(y_1)\ne y_1$ exists in odd degree \cite[introduction, Rem.~1.10]{Kondo}. A later paper of Kondo proves, for
 nontrivial finite Galois extensions including those of odd degree, that the Lubin--Tate representations are not
 Aut-intrinsically Hodge--Tate, by an argument with Haar measures \cite[Thms.~C, D]{Kondo26}; that paper does not
 construct elements moving $y_1$ or $(\Qp)_+$, does not refer to Remark~1.10, and notes that explicit automorphisms are
-not obtained \cite[remark after Thm.~D, Rem.~3.7]{Kondo26}. Theorem~\ref{t:lift} shows that the element of
-Remark~1.10 exists in odd degree when $s(k)=1$ (which always holds if $p\nmid e$).
+not obtained \cite[remark after Thm.~D, Rem.~3.7]{Kondo26}. Theorems~\ref{t:lift} and~\ref{t:Cs} show that the
+element of Remark~1.10 exists in every odd degree.
 \item \tagS\ The lifting theorem and the presentation. We use the presentation of Jannsen and Wingberg \cite{JW}, the
 computation of the linear part of the relation in Section~2 of their paper, and Wingberg's lifting theorem
-\cite[Satz~2]{Wi}, \cite[Thm.~7.5.15]{NSW}. NSW construct nontrivial outer automorphisms of $G_{\Qp}$ with it
-\cite[pp.~421--423]{NSW}. Nishio uses the same lifting to construct finite subgroups of $\Aut(G_k)$ acting on the pairs
+\cite[Satz~2]{Wi}, \cite[Thm.~7.5.15]{NSW}. NSW use it in a construction of nontrivial outer automorphisms of $G_{\Qp}$
+\cite[pp.~421--423]{NSW}; the errata state that this construction contains a mistake (noticed by S.~Ishii)
+\cite{NSWerr}, and Ishii's argument is in \cite{Ishii}. Nishio uses the same lifting to construct finite subgroups of $\Aut(G_k)$ acting on the pairs
 $(x_2,x_3),\dots$ \cite[Prop.~2.6, Thm.~2.8]{Nishio26}; Nishio states the theorem with the descending
-$p^s$-central series, which agrees with the form in NSW in the case $s=1$ used here (the remark after
-Theorem~\ref{t:wingberg}). Those automorphisms fix $x_0$ and $x_1$, so they do not move the line of $y_1$, and the
+$p^s$-central series (for $s=1$ it agrees with the form in NSW; the remark after Theorem~\ref{t:wingberg}), and this
+note uses that form for $s\ge2$ (Sections~\ref{s:plevel} and~\ref{s:modp}). Those automorphisms fix $x_0$ and $x_1$, so they do not move the line of $y_1$, and the
 paper does not consider the ring of integers or $(\Qp)_+$. Kumpitsch's Jannsen--Wingberg automorphisms and combinatorial Dehn
 twists \cite[Prop.~3.2.4, Thm.~7.5.5]{Ku} and Gropper's arithmetic Dehn twists \cite{Gr} do not concern the movement of
 the ring of integers either. For $p=2$, Nishio studies the outer automorphism groups of the absolute Galois groups of
 $2$-adic fields \cite{Nishio25}.
+\item \tagS\ The AnabLab knowledge base \cite{AnabLab}, written and reviewed by humans and AI agents, contains entries
+added on 16--24 November 2026 that overlap with \S\S\ref{s:plevel}--\ref{s:modp}: automorphisms scaling a pair of
+the presentation by $\lambda$ and $(\lambda^{\ast})^{-1}$ (as in Proposition~\ref{p:diag}); automorphisms that shift
+$x_1$ towards $x_2$ in odd degree and towards $x_3$ in even degree, along the descending $p^s$-central series (as in
+the proofs of Theorem~\ref{t:Cs} and Proposition~\ref{p:even}(b)); similitude automorphisms in even degree; the
+statements of Lemma~\ref{l:levels}(i)--(v); a written proof of Theorem~\ref{t:nishio}; and the failure of the form of
+NSW (7.5.15) with the descending $p$-central series for $\Qp(\zeta_{p^2})$, which is the remark after
+Theorem~\ref{t:wingberg} (in this note since version~1.1.0 of 9 November 2026). For $s=1$, the shift of $x_1$ towards
+$x_2$ is the construction of Theorem~\ref{t:lift}, in this note since version~1.0.0 (8 November 2026). In the entries
+we read (commit \texttt{f3950fc} of 26 November 2026) we did not find the consequence for $y_1$ (Kondo's question),
+the image modulo $p$ (Theorems~\ref{t:modp} and~\ref{t:modpeven}), the dimension (Theorem~\ref{t:dim}) or the stable
+lattices (Corollary~\ref{c:lattices}).
 \item \tagS\ IUT. The author's note \cite{Tiers} determined the exact hull in Step~(v) and gave condition (U) for the
 actual (Ind1), (Ind2) to reach it; Section~\ref{s:iut} continues it. Mochizuki writes that the valuation data ``is
 precisely the data that is `deformed' by automorphisms of $k$ that do not arise from field automorphisms''
@@ -1263,17 +1682,20 @@ concerns each image. Zeng computes the index by which the hull enlarges the inte
 rings of integers \cite{Zeng}. Joshi reads (Ind1) as anabelomorphy \cite[\S8.11.2]{JoshiIII}, a reading different from
 the one used here.
 \item \tagP\ What is added here: (1) for small $K$, the determination of $S_K(m)$ and $a_K(m)$ for every $m$; (2) in
-odd degree $d\ge3$ with $s(k)=1$, the existence of an automorphism moving $y_1$ (the element of Kondo's Remark~1.10),
+odd degree $d\ge3$, the existence of an automorphism moving $y_1$ (the element of Kondo's Remark~1.10),
 and of automorphisms moving $(\Qp)_+$ and, modulo $p$, the line $\ell_0$; (3) for Step~(v) of IUT~IV, the removal of
 the hypotheses $\lambda\in\Z$ and (U) of \cite{Tiers}: at small places the actual (Ind1), (Ind2) reach the same hull as
 the factorwise automorphisms of the log-shells; (4) an invariant lattice determined by the unramified extension of
 degree $p$, and the movement of the lattices on the cyclotomic boundary and for fields unramified over $\mathbb Q_2$
-(Section~\ref{s:other}); (5) the unions of images (Proposition~\ref{p:unions}).
+(Section~\ref{s:other}); (5) the unions of images (Proposition~\ref{p:unions}); (6) for $\mu_p\not\subset K$, the image of $\Gamma_K$ modulo
+$p$ in odd degree and in even degree at least $4$, the lower bound for the dimension in odd degree, and the stable
+lattices (\S\ref{s:modp}), using automorphisms of the kind recorded in \cite{AnabLab}; and for $s(k)\ge2$ the
+consequence of such an automorphism for $y_1$ (Theorem~\ref{t:Cs}).
 \end{itemize}
 
 \section{Remaining questions}\label{s:questions}
 What is determined here is the module spanned by the images of the lattices $\fm_K^m$ (and, in some cases, the union
-of the images). For the group of induced maps itself, and outside the scope of this note, the following questions
+of the images), and the image modulo $p$ of the group of induced maps (\S\ref{s:modp}). For the group of induced maps itself, and outside the scope of this note, the following questions
 remain.
 
 \begin{question}[the group of induced maps]\label{q:group}
@@ -1284,6 +1706,10 @@ T_K:=\{\,g\in\GL_{\Zp}(\Lambda)\mid\Tr\circ g=\Tr\,\}.
 By Proposition~\ref{p:Gamma}, $\Gamma_K\subseteq T_K$ (restricting to $\Lambda$). Is $\Gamma_K=T_K$? If not, is
 $\Gamma_K$ an open subgroup of $T_K$? At least, do their images in $\GL(\Lambda/p\Lambda)$ agree?
 \end{question}
+Section~\ref{s:modp} shows that the images modulo $p$ agree in odd degree and in even degree at least $4$
+(Theorems~\ref{t:modp} and~\ref{t:modpeven}). What remains is the image modulo $p$ in even degree $d=2$, and whether
+$\Gamma_K=T_K$ or whether $\Gamma_K$ is an open subgroup of $T_K$; in odd degree, $\Gamma_K$ is open if and only if the
+image of the determinant is infinite (Theorem~\ref{t:dim}).
 
 \begin{remark}[what is known]\label{r:known}
 We record what is known.
@@ -1291,22 +1717,15 @@ We record what is known.
 \item \tagP\ For small $K$, by Theorem~\ref{t:main}, $\Gamma_K$ and $T_K$ give the same modules spanned by the images of
 $\fm_K^m$ for every $m$ (both $\fm_K^{\lo(m)}$: $T_K$ preserves $\Lambda$, so the upper bound is the same, and
 $\Gamma_K\subseteq T_K$ gives the lower bound). The movement of the lattices does not distinguish the two.
-\item \tagP\ In odd degree $d=2g+1\ge3$ with $s(K)=1$, with $W:=\Lambda\cap\ker\Tr$, the image of $\Gamma_K$ in
-$\GL(\Lambda/p\Lambda)$ satisfies
-\[
-(W/pW)\rtimes\Sp_{2g}(\Fp)\ \subseteq\ \mathrm{Im}\ \subseteq\ (W/pW)\rtimes\GL(W/pW),
-\]
-where $W/pW$ is the group of translations $\yb_1\mapsto\yb_1+w$ (identity on $W/pW$). The left inclusion follows from
-Kondo's $\Sp_{2g}(\Zp)\subseteq\Gamma_K$ \cite[Lemma~3.3]{Kondo26} and the conjugates under $\Sp_{2g}$ of the
-$\varphi$ of Theorem~\ref{t:lift} (the translation $\yb_1\mapsto\yb_1+\yb_2$ modulo $p$); the right one from the
-preservation of the trace.
+\item \tagP\ Version~1.1.0 showed only that, in odd degree $d=2g+1\ge3$ with $s(K)=1$, the image modulo $p$ lies
+between $(W/pW)\rtimes\Sp_{2g}(\Fp)$ and $(W/pW)\rtimes\GL(W/pW)$, where $W:=\Lambda\cap\ker\Tr$.
+Theorem~\ref{t:modp} shows that it is the whole right-hand side, for every $s(K)$; for even degree see
+Theorem~\ref{t:modpeven}.
 \item \tagS\ Kondo proves the lower bound $\dim\Gamma_K\ge2g^2+g$ for the dimension as a $p$-adic Lie group
-\cite[Lemma~3.3]{Kondo26}; the dimension of $T_K$ is $d^2-d$.
-\item \tagH\ The image modulo $p$ presumably reduces, by the method of Section~\ref{s:odd} (automorphisms at the third
-level and Theorem~\ref{t:wingberg}), to a computation of the automorphism group of a twisted form over
-$\Fp[[\cG]]$. For example, the map moving the pair $(x_2,x_3)$ by $\xb_2\mapsto a\xb_2$,
-$\xb_3\mapsto(a^{\dagger})^{-1}\xb_3$ seems to give an element outside $\Sp$ on $W/pW$ when
-$\varepsilon(a)\ne\chi_0(a)$, in which case the image would be the whole right-hand side. This has not been checked.
+\cite[Lemma~3.3]{Kondo26}; the dimension of $T_K$ is $d^2-d$. Theorem~\ref{t:dim} improves the bound to $d^2-d-1$ in odd degree.
+\item \tagP\ The expectation stated as \tagH\ in version~1.1.0, that the map moving the pair $(x_2,x_3)$ by
+$\xb_2\mapsto a\xb_2$, $\xb_3\mapsto(a^{\dagger})^{-1}\xb_3$ gives an element outside $\Sp$ on $W/pW$ and makes the
+image the whole right-hand side, is confirmed by Proposition~\ref{p:diag} and Theorem~\ref{t:modp}.
 \item \tagS\ For Demu\v{s}kin groups, every automorphism that preserves the cup product and the Bockstein comes from a
 group automorphism \cite[Thm.~6.3.2]{Ku}, and Kumpitsch conjectures a surjectivity of the same kind for $G_K$ with
 $\mu_{p^t}\subseteq K$ \cite[p.~17]{Ku}. Question~\ref{q:group} is an analogue on the units for $\mu_p\not\subset K$.
@@ -1320,8 +1739,8 @@ The case $e=p-1$ is settled by Remark~\ref{r:pminus1} ($\mu_p\not\subset K$) and
 ($\mu_p\subset K$), and the case of fields unramified over $\mathbb Q_2$ by Theorem~\ref{t:Q2}. In the remaining cases
 an upper bound again follows from the invariance of $\Lambda=\log U^1_K$, but in general $\Lambda\ne\fm_K$ and the form
 changes. If $\mu_p\subset K$, the invariant lattice $\Lambda+\fm^{e_1}$ of Proposition~\ref{p:invlat}
-($e_1=e/(p-1)$) can also be used for the upper bound. For odd $p$ and odd degree, Theorem~\ref{t:lift} can be used
-when $s(K)=1$. For $p=2$ one has to restart from the tools of Sections~\ref{s:jw}--\ref{s:odd} (the Jannsen--Wingberg
+($e_1=e/(p-1)$) can also be used for the upper bound. For odd $p$ and odd degree, Theorems~\ref{t:lift}
+and~\ref{t:Cs} can be used. For $p=2$ one has to restart from the tools of Sections~\ref{s:jw}--\ref{s:odd} (the Jannsen--Wingberg
 presentation for odd primes); see \cite{Nishio25} for outer automorphisms in the $2$-adic case. We also do not know
 whether, for $K$ unramified over $\mathbb Q_2$ of degree at least $2$, $G_K$ has automorphisms that do not come from
 field automorphisms (Remark~\ref{r:Q2}).
@@ -1330,33 +1749,40 @@ field automorphisms (Remark~\ref{r:Q2}).
 For odd $d\ge3$, give an automorphism of $G_k$ with $\alpha_+(y_1)\ne y_1$ explicitly, as words in the
 Jannsen--Wingberg generators.
 \end{question}
-The $\varphi$ of Theorem~\ref{t:lift} is determined only modulo the second level, and its existence as an automorphism
-of $G_k$ comes from the lifting theorem (Theorem~\ref{t:wingberg}), which gives existence and not the form of the
-words. Kondo also notes, for a different purpose (automorphisms that destroy the Hodge--Tate property), that explicit
+The $\varphi$ of Theorems~\ref{t:lift} and~\ref{t:Cs} is determined only modulo the second level, and its existence
+as an automorphism of $G_k$ comes from the lifting theorems (Theorems~\ref{t:wingberg} and~\ref{t:nishio}), which give
+existence and not the form of the words. Kondo also notes, for a different purpose (automorphisms that destroy the Hodge--Tate property), that explicit
 automorphisms are not obtained \cite[Rem.~3.7]{Kondo26}.
 
-\begin{question}[$s\ge2$]\label{q:sge2}
+\begin{question}[$s\ge2$; answered in this version]\label{q:sge2}
 For $k/\Qp$ of odd degree $d\ge3$ with $s(k)\ge2$, is there $\alpha\in\Aut(G_k)$ with $\alpha_+(y_1)\ne y_1$?
 \end{question}
-This amounts to checking the expectation of Remark~\ref{r:sge2}.
+Theorem~\ref{t:Cs} answers this affirmatively (it rests on Theorem~\ref{t:nishio}).
 
-\section{Limitations}
+\section{Limitations}\label{s:limits}
 \begin{itemize}
 \item The statements about lattices concern only small $K$, $K$ with $e=p-1$ (Remark~\ref{r:pminus1},
 Theorem~\ref{t:cyclo}), and $K$ unramified over $\mathbb Q_2$. The cases $p=2$ with $K$ ramified and $p$ odd with
 $e\ge p$ (wild ramification) are not treated.
-\item $\Gamma_K$ itself is not determined, and the $\varphi$ of Theorem~\ref{t:lift} is explicit only modulo the second
-level. Theorem~\ref{t:lift} is proved only for $s(k)=1$ (Remark~\ref{r:sge2}).
+\item $\Gamma_K$ itself is not determined (for $\mu_p\not\subset K$ its image modulo $p$ is determined in \S\ref{s:modp}, except
+in even degree $d=2$). The $\varphi$ of Theorems~\ref{t:lift} and~\ref{t:Cs} is explicit only modulo the second level.
 \item Theorem~\ref{t:lift} uses as known inputs the presentation of Jannsen and Wingberg with the computations of
 Section~2 of their paper, and Wingberg's lifting theorem (NSW (7.5.15)). The proof of the lifting theorem \cite{Wi}
 has not been checked here; we rely on the form stated in NSW, who note that the statement in \cite{Wi} was not correct
-as stated. This note uses only the case $s=1$, in which the form in NSW agrees with that of \cite[Prop.~2.6]{Nishio26}
-(the remark after Theorem~\ref{t:wingberg}).
+as stated. For $s=1$ the form in NSW agrees with that of \cite[Prop.~2.6]{Nishio26} (the remark after
+Theorem~\ref{t:wingberg}). The case $s\ge2$ (Theorem~\ref{t:Cs} and \S\ref{s:modp}) rests on the form of Nishio
+(Theorem~\ref{t:nishio}), whose proof has not been checked here either. Section~\ref{s:modp} also rests on Kondo's
+$\Sp_{2g}(\Zp)\subseteq\Gamma_K$.
 \item The check in Lean (Section~\ref{s:lean}) is relative: the cited results and some classical facts are hypotheses,
 and Lean does not check that these hypotheses state the cited results correctly. Lemma~\ref{l:small}(c)(d),
 Remark~\ref{r:pminus1}, Lemma~\ref{l:cyclolat}, the assembly of the automorphism of $G_k$ in Theorem~\ref{t:lift}
 (the computation in the presentation and the lifting), and the passage to the holomorphic hull in
-Theorem~\ref{t:iut} are not in Lean. The author's own reading of the proofs is still in progress.
+Theorem~\ref{t:iut} are not in Lean. In Sections~\ref{s:plevel} and~\ref{s:modp}, the computation in the presentation
+and the adjustment of $x_0$ (Lemma~\ref{l:levels}(i), (iv), (v)), the Hopf property of $G_k/V^{p,3,s}$, the lifting
+(Theorem~\ref{t:nishio}), the identification of the coinvariants (Lemma~\ref{l:levels}(vi)), the passage to the completed group ring $R_s$
+(Lemma~\ref{l:levels}(ii)(iii) and Lemma~\ref{l:units} are checked for group rings of finite groups), the parts of
+Theorem~\ref{t:dim} about $p$-adic Lie groups, and the irreducibility of $\mathfrak m$ in its proof are not in Lean.
+The author's own reading of the proofs is still in progress.
 \end{itemize}
 
 \section{Machine verification}\label{s:lean}
@@ -1376,12 +1802,33 @@ $\Gamma$ of linear automorphisms (the maps $\alpha_+$). The multiplication of $K
 map are not in Lean; what the proofs use about them enters as hypotheses. Only Lemma~\ref{l:small}(a)(b) is proved for
 an actual complete ultrametric normed field.
 
-\begin{table}[p]
-\centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+Sections~\ref{s:plevel} and~\ref{s:modp} use a second model. The group ring $R_s$ is an abstract $\Z/p^s$-algebra
+with the augmentation $\varepsilon$, the character $\chi_0^{(s)}$, the anti-automorphism $\dagger$, the basis
+$\xb_0,\dots,\xb_d$ of $M_1^{(s)}$, the maps $\Pi_s$ and $B_s$, the element $\theta_s$ and, in odd degree, $\delta$. For
+an endomorphism $f$ of $M_1^{(s)}$, the change of the relation is defined as the value at $f$, minus the value at the
+identity, of the image of the part of the relation of Theorem~\ref{t:jw} that does not involve $x_0$, written with
+$\Pi_s$ and $B_s$. The steps of the proofs that are not in Lean (lifting $f$ to an operator endomorphism of $P$, the
+computation in the presentation showing that the change of the relation is this difference, the adjustment of $x_0$,
+the Hopf property of $G_k/V^{p,3,s}$, Theorem~\ref{t:nishio}, and Lemma~\ref{l:levels}(vi)) are one hypothesis: an
+automorphism $f$ of $M_1^{(s)}$ with $f(\xb_0)=\xb_0$ whose change of the relation lies in $\theta_sM_2^{(s)}$ and whose
+matrix on the coinvariants preserves the $y_\ast$-coordinate is realized by an element of $\Gamma_K$ that acts on
+$\Lambda/p^s\Lambda$ by that matrix. The image modulo $p$ in \S\ref{s:modp} is treated as a subgroup of the linear
+automorphisms of $\Lambda/p\Lambda=\Fp^d$.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\caption{What is checked in Lean, and what is taken as a hypothesis.}\label{tab:lean}\\
 \toprule
 Statement & Checked in Lean & Hypotheses\\
 \midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\emph{Table~\ref{tab:lean}, continued}}\\
+\toprule
+Statement & Checked in Lean & Hypotheses\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 Lemma~\ref{l:small}(a)(b) & $\mu_p\not\subset K$; $U^1$ is torsion-free; $\log$ is a bijection $U^1\to\fm$ that preserves
 norms and is a homomorphism & $\rho^e=\lVert p\rVert$ ($\rho$ the norm of a uniformizer), $e\le p-2$, discreteness ($\lVert
 x\rVert<1$ implies $\lVert x\rVert\le\rho$)\\
@@ -1401,12 +1848,37 @@ Lemmas~\ref{l:even}--\ref{l:oddspan}, Theorems~\ref{t:exact}, \ref{t:dichotomy},
 direction giving (ii)) & all & $\Lambda=\fm$ with its $\Zp$-basis, ($\Gamma1$), ($\Gamma2$), the dimensions of
 $\fm^r/p\fm$, the element of Lemma~\ref{l:small}(d), Kondo's description of the kernel of the trace, the conclusion of
 Lemma~\ref{l:induce}; for odd degree and total ramification also $\fm^e/p\fm=\Fp\bar p$\\
-Theorem~\ref{t:lift} & the identities in the group ring in steps (2)--(4) and (6) of the proof & Theorem~\ref{t:lift}
-itself; the computation in the presentation, $\theta R=I_0$, Proposition~\ref{p:linear} and the lifting
-(Theorem~\ref{t:wingberg}) are not in Lean\\
+Theorems~\ref{t:lift}, \ref{t:Cs} & that the change of the relation lies in $I_0^{(s)}M_2^{(s)}$ (the identities in
+the group ring in steps (2)--(4) of the proof), the matrix on the coinvariants (step (6)), and the existence of
+$\varphi$ derived from these ($s=1$ is Theorem~\ref{t:lift}) & the hypothesis described above (the computation in the
+presentation, the lifting, \dots), the adjoint rule and $I_0^{(s)}\subseteq\theta_sR_s$ for $R_s$, the element
+$\delta$, an element $\rho_0$ with $\alpha(\rho_0)\not\equiv1$; Proposition~\ref{p:linear} is not in Lean\\
+Lemma~\ref{l:levels}(ii)(iii), Lemma~\ref{l:units} & all, for the group ring $k[Q]$ of a finite group $Q$ ($k$ a
+commutative ring; for (ii), $Q$ is generated by $\sigma$ and a normal cyclic subgroup $\langle\tau\rangle$ of order
+invertible in $k$); Lemma~\ref{l:units} with exact values, by two idempotents of $\langle h_0\rangle$ ($h_0$ of order
+prime to $p$ with $\alpha(h_0)\not\equiv1$) instead of the Jacobson radical & none; the passage to the completed group
+ring $R_s=\varprojlim(\Z/p^s)[\cG/U]$ is not in Lean\\
+Propositions~\ref{p:diag}, \ref{p:even} & that the change of the relation lies in $I_0^{(s)}M_2^{(s)}$, the matrix on
+the coinvariants, $\varepsilon((a^{-1})^{\dagger})=\chi_0(a)^{-1}$, and the existence of $\varphi$ derived from these &
+as in the row of Theorem~\ref{t:Cs}\\
+Lemma~\ref{l:TK} & all (including the lifting of elements of $A_K$ to $T_K$) & Kondo's description of the kernel of
+the trace, the basis of Lemma~\ref{l:basis}\\
+Theorems~\ref{t:modp}, \ref{t:modpeven}, Corollary~\ref{c:lattices} & all (transitivity on pairs by symplectic
+transvections, generation of $\GL$ by dilations and transvections, the affine group, the subspaces invariant under
+$A_K$) & the transvections of \cite[Lemma~3.3]{Kondo26}, the conclusion of Lemma~\ref{l:induce} (even degree),
+Lemma~\ref{l:units} for $R_s$, the element $\rho_0$; Theorem~\ref{t:Cs} and Propositions~\ref{p:diag}, \ref{p:even}
+enter through their Lean versions above\\
+Theorem~\ref{t:dim} & $\dim\mathfrak t=d^2-d$, $\dim(W\oplus\mathfrak{sl}(W))=d^2-d-1$, $\mathfrak h\supseteq W$, that
+$B'$ is not conformally symplectic, that the normalizer of $\mathfrak{sp}(W)$ consists of conformally symplectic
+elements, $\mathfrak h\supseteq W\oplus\mathfrak{sl}(W)$, and the relation between $\mathfrak h=\mathfrak t$ and
+elements of nonzero trace & that $\mathfrak h$ is an $\operatorname{Ad}$-stable Lie subalgebra containing
+$\mathfrak{sp}(W)$, with $-1\in\Sp(W)\subseteq\Gamma_K$; the irreducibility of $\mathfrak m$ (proved in the text). That
+$\Gamma_K$ is a $p$-adic Lie group, the relation between dimension and openness, and the dichotomy for
+$\det(\Gamma_K)$ are not in Lean\\
 Corollaries~\ref{c:O3}, \ref{c:Qp}, \ref{c:U}, Theorem~\ref{t:main}, Remark~\ref{r:kondo} & all & the hypotheses
 above, and Theorem~\ref{t:lift} (for odd degree and total ramification, and for Corollary~\ref{c:Qp} and
-Remark~\ref{r:kondo})\\
+Remark~\ref{r:kondo}); in Lean this hypothesis also follows from those of the row of Theorem~\ref{t:Cs}, which gives
+Corollary~\ref{c:Qp} and Remark~\ref{r:kondo} for every $s(k)$\\
 Theorem~\ref{t:iut} & the identity of orders, and the hull of a set containing a unit & the setting of \cite{Tiers}; the
 passage to the container and the holomorphic hull is not in Lean\\
 Lemmas~\ref{l:CK}, \ref{l:primary} & the group-theoretic cores (maps commuting with the inclusion, a counting) & the
@@ -1418,17 +1890,20 @@ Lemmas~\ref{l:R}, \ref{l:Sr}, Theorem~\ref{t:cyclo}, Proposition~\ref{p:unions} 
 Lemma~\ref{l:cyclolat}, the basis of Lemma~\ref{l:cyclobasis}, the transvections of \cite[Lemma~3.3]{Kondo26}, the
 conclusion of Lemma~\ref{l:induce}; for Proposition~\ref{p:unions}(a) the hypotheses on small fields and
 Theorem~\ref{t:lift}\\
-\bottomrule
-\end{tabular}
-\caption{What is checked in Lean, and what is taken as a hypothesis.}\label{tab:lean}
-\end{table}
+\end{longtable}}
 
-Not in Lean are Lemma~\ref{l:small}(c)(d), Remark~\ref{r:pminus1}, Lemma~\ref{l:cyclolat}, Examples~\ref{ex:d109}
-and~\ref{ex:cyclo}, Remark~\ref{r:known}, and the parts marked ``not in Lean'' in Table~\ref{tab:lean}.
+Not in Lean are Lemma~\ref{l:small}(c)(d), Remark~\ref{r:pminus1}, Remarks~\ref{r:pvsps} and~\ref{r:modprest},
+Lemma~\ref{l:cyclolat}, Examples~\ref{ex:d109} and~\ref{ex:cyclo}, Remark~\ref{r:known}, and the parts marked ``not in
+Lean'' in Table~\ref{tab:lean}. In the proof of Theorem~\ref{t:dim}, the splitting by $-1\in\Sp_{2g}(\Zp)$ is checked
+in Lean ($X-\operatorname{Ad}(\operatorname{diag}(1,-1))X$ is twice the $W$-component of $X$), and the irreducibility of
+$\mathfrak m$ is a hypothesis there.
 
 It is also checked in Lean that the maps that the proofs put into $\Gamma$ (those of Proposition~\ref{p:gens}, $M$, the
 map of Theorem~\ref{t:lift}, Kondo's transvections) preserve the trace; so these maps do not contradict ($\Gamma2$).
-The conclusion of Lemma~\ref{l:induce} is not checked in this way for every automorphism of the free group.
+The conclusion of Lemma~\ref{l:induce} is not checked in this way for every automorphism of the free group. The
+hypothesis of Sections~\ref{s:plevel} and~\ref{s:modp} includes the condition that the matrix on the coinvariants
+preserves the $y_\ast$-coordinate; it is checked in Lean that the maps used in Theorem~\ref{t:Cs} and
+Propositions~\ref{p:diag} and~\ref{p:even} satisfy it.
 
 The automorphisms $Z,H,J,M$ of the free group in \S4.3, the two module lemmas used in Lemmas~\ref{l:basis}
 and~\ref{l:even}, and the logarithm series over $\Qp$ and over complete ultrametric normed fields are adapted from an
@@ -1437,9 +1912,9 @@ statements removed).
 
 \section{Reproducibility}\label{s:repro}
 The folder \texttt{log-shell-edge/} of the repository \url{https://github.com/turahigashi/iut-explicit-initial-theta}
-(tag \texttt{v0.27.0}), also deposited with this note, contains the Lean files of Section~\ref{s:lean} (folder
-\texttt{lean}, with \texttt{Verify.lean} and a README), and scripts in Python (standard library only, except that the
-last one uses the program of \cite{Walk}, which needs sympy) with their outputs. The checks do not replace the
+(tag \texttt{log-shell-edge-v1.2.0}), also deposited with this note, contains the Lean files of Section~\ref{s:lean} (folder
+\texttt{lean}, with \texttt{Verify.lean} and a README), and scripts in Python (standard library only, except that
+\texttt{check\_modp\_generation.py} uses sympy and the last one uses the program of \cite{Walk}, which needs sympy) with their outputs. The checks do not replace the
 proofs.
 \begin{itemize}
 \item \texttt{check\_free\_group.py}: the identities of Section~\ref{s:pairs} in the free group ($Z,H,J$ and the swap of
@@ -1454,6 +1929,25 @@ that $\varepsilon(c)=1$, $c\in I_0$ and $\varepsilon(\mu)=\varepsilon(\nu)=0$, a
 in $I_0M_2$ and that $\theta\zeta=-E$ is solvable, where $M_2=M_1\oplus\Lambda^2M_1$ models the second level of a free
 pro-$p$ group; $E$ itself is nonzero in every trial, so without the adjustment of $x_0$ the relation is not preserved
 at the third level.
+\item \texttt{check\_group\_ring\_levels.py}: Sections~\ref{s:plevel}--\ref{s:modp} in finite models at level $s$.
+For eight pairs of a finite metacyclic group (in some of them of order divisible by $p$) and a character
+$\chi_0^{(s)}$, at $s=2$ and $s=1$ (two of them also at $s=3$), and for a group of order $48$, it checks
+Lemma~\ref{l:levels}(i)--(iii), that the change of the relation lies in $\theta_sN$ for Proposition~\ref{p:diag},
+Theorem~\ref{t:Cs} and Proposition~\ref{p:even}, the actions on the coinvariants, Remark~\ref{r:pvsps}, and controls
+that must not be absorbed (such as $b=a^{-1}$ or $b=1$ in Proposition~\ref{p:diag}, and $c=1$ in Theorem~\ref{t:Cs});
+here $N=\Pi(M)\oplus\Lambda^2M$ is a free model of $M_2^{(s)}$, of which $M_2^{(s)}$ is a quotient. For seven further
+pairs at $s=1$ it checks Lemma~\ref{l:units} for all $(\lambda,\mu)$.
+\item \texttt{check\_modp\_generation.py}: Theorems~\ref{t:modp} and~\ref{t:modpeven} by group orders. In odd degree,
+the generators of step (3) of the proof of Theorem~\ref{t:modp} generate $\GL(W/pW)$ for
+$(g,p)=(1,5),(1,7),(2,3),(2,5),(3,3)$, and with the translation they generate $A_K$ for $g\le2$; in even degree, the
+generators of the proof of Theorem~\ref{t:modpeven} generate $A_K$ for $(d,p)=(4,3),(4,5),(4,7),(6,3)$. Controls show
+that the units of Lemma~\ref{l:units}, the element of Proposition~\ref{p:even}(b) and the $U_w$ of
+Proposition~\ref{p:gens}(a) cannot be omitted.
+\item \texttt{check\_lie\_dimension.py}: Theorem~\ref{t:dim} for $g=1,2,3$: the Lie algebra generated by
+$\mathfrak{sp}(W)$, $\operatorname{Ad}(\gamma)\mathfrak{sp}(W)$ and $\operatorname{Ad}(\gamma')\mathfrak{sp}(W)$ has
+dimension $d^2-d-1=5,19,41$ (exact arithmetic), and the commutant of $\mathfrak{sp}(W)$ on $\operatorname{Lie}T_K$
+has dimension $3$ for $g=1$ and $4$ for $g=2$, and at most $4$ for $g=3$ (modulo the prime $1000003$), in accordance
+with the decomposition used in the proof.
 \item \texttt{check\_boundary\_lattices.py}: the lattice facts of Section~\ref{s:other} (Lemma~\ref{l:cyclolat}(a)--(c),
 the case $e_1=1$ of Lemma~\ref{l:primary}, $\log U^{(2)}=\fm^2$, the values of $a_K$ in Theorem~\ref{t:cyclo} and
 Example~\ref{ex:cyclo}, and the log-shell of fields unramified over $\mathbb Q_2$) for $\Qp(\zeta_p)$ ($p=3,5,7$), the
@@ -1467,6 +1961,36 @@ $\alpha$ with $y_1=\alpha z$; for (a), $(p,d)=(3,3),(5,3),(7,3),(5,5),(7,5)$.
 \item \texttt{example\_d109.py}: the data of Example~\ref{ex:d109}, read from the program \texttt{iut\_compute.py} of
 \cite{Walk} (folder \texttt{iut-walkthrough/program} of the same repository).
 \end{itemize}
+
+\section*{Changes in version 1.2.0}
+Version~1.1.0 of this note is dated 9 November 2026 and has the DOI
+\href{https://doi.org/10.5281/zenodo.24057859}{10.5281/zenodo.24057859}. Version~1.2.0 (27 November 2026) differs
+from it as follows.
+\begin{enumerate}[label=(\arabic*)]
+\item A new \S\ref{s:plevel}: in odd degree with $s(k)\ge2$, the conclusion of Theorem~\ref{t:lift} still holds
+(Theorem~\ref{t:Cs}), by the lifting theorem along the descending $p^s$-central series stated by Nishio
+(Theorem~\ref{t:nishio}). This answers Question~\ref{q:sge2}, and the condition $s(k)=1$ is removed from
+Corollary~\ref{c:Qp} and Remark~\ref{r:kondo}.
+\item A new \S\ref{s:modp}: for $\mu_p\not\subset K$, the image of $\Gamma_K$ modulo $p$ in odd degree and in even
+degree at least $4$ (Theorems~\ref{t:modp} and~\ref{t:modpeven}), a lower bound for the dimension in odd degree
+(Theorem~\ref{t:dim}), and the stable lattices (Corollary~\ref{c:lattices}). This answers the third part of Question~\ref{q:group},
+except for $d=2$.
+\item The four places that cited the construction of nontrivial outer automorphisms of $G_{\Qp}$ in
+\cite[pp.~421--423]{NSW} (Section~1, \S6.2, Remark~\ref{r:explicit}, Section~\ref{s:prior}) now say that the errata of
+NSW (file dated 28 July 2026; noticed by S.~Ishii) state that this construction contains a mistake \cite{NSWerr}; in
+Section~1 the reference is replaced by \cite[Cor.~1.6(iv)]{HN}. No result of this note uses that construction.
+\item In step (2) of the proof of Theorem~\ref{t:lift}, $\chi_0=\alpha^{\pm1}$ is corrected to $\chi_0=\alpha$ (in the
+convention of Jannsen and Wingberg, $\beta$ is a lifting of $\alpha^{-1}$).
+\item In the proof of Theorem~\ref{t:lift}, step (1) now gives the computation behind the adjustment of $x_0$, and
+steps (3) and (5) no longer rely on $\psi$ being an automorphism of $F$; they use that $G_k/V^{(3)}$ is topologically
+finitely generated. Step (4) writes the $p$-th power term as $\Pi(c\,\xb_2)$.
+\item Section~\ref{s:lean} and Table~\ref{tab:lean} cover \S\S\ref{s:plevel} and~\ref{s:modp}; the folder
+\texttt{lean} has nine new files. Section~\ref{s:repro} lists three new scripts.
+\item Accordingly the title of Section~\ref{s:odd}, Theorem~\ref{t:jw} (the direction of $\beta$), the remark on
+$s$ after Theorem~\ref{t:wingberg}, Theorem~\ref{t:lift} (a pointer to Theorem~\ref{t:Cs}), Remark~\ref{r:sge2} (now
+\tagP), the abstract, Section~1, Sections~\ref{s:prior}--\ref{s:limits} and the bibliography were revised;
+[AnabLab], [Ishii] and [NSW-err] were added.
+\end{enumerate}
 
 \section*{Changes in version 1.1.0}
 Version~1.0.0 of this note is dated 8 November 2026 and has the DOI
@@ -1506,6 +2030,15 @@ November 2015.
 Shinichi Mochizuki, \emph{The mathematics of mutually alien copies: from Gaussian integrals to inter-universal
 Teichm\"uller theory}, RIMS K\^oky\^uroku Bessatsu, preprint version.
 
+\bibitem[AnabLab]{AnabLab}
+AnabLab, \emph{AnabLab knowledgebase} (a knowledge base for anabelian geometry, written and reviewed by humans and AI
+agents), \url{https://github.com/AnabLab/kb}, commit \texttt{f3950fc} (26 November 2026). Entries cited: ``Units of
+the tame group algebra give automorphisms of $p$-adic absolute Galois groups'' and ``Automorphisms of $p$-adic absolute
+Galois groups mixing complementary and surface generators'' (added 16 November 2026, revised 19 November 2026);
+``Wingberg's lifting theorem for the $p^s$-central series of wild inertia'' and ``Ordinary $p$-central truncation does
+not suffice for local Galois lifting'' (19 November 2026); ``Similitude automorphisms of $p$-adic absolute Galois
+groups of even degree'' (24 November 2026).
+
 \bibitem[Cat]{Cat}
 Toshihisa Urahigashi, \emph{Explicit initial $\Theta$-data and the two readings of Step (v) of IUT IV, Theorem 1.10:
 a catalogue}, version 1.2.0, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.24039374}{doi:10.5281/zenodo.24039374}.
@@ -1542,6 +2075,10 @@ Yuichiro Hoshi, \emph{Introduction to mono-anabelian geometry}, RIMS Preprint 18
 \bibitem[HoshiTop]{HoshiTop}
 Yuichiro Hoshi, \emph{Topics in the anabelian geometry of mixed-characteristic local fields}, Hiroshima Math. J.
 \textbf{49} (2019), 323--398.
+
+\bibitem[Ishii]{Ishii}
+Shun Ishii, \emph{Note on the last portion of Chapter 7 of Neukirch--Schmidt--Wingberg}, 2 pages, PDF of 10 August
+2026, \url{https://sishii1214.github.io/notes/NSW7-5.pdf}.
 
 \bibitem[IUT3]{IUT3}
 Shinichi Mochizuki, \emph{Inter-universal Teichm\"uller theory III: canonical splittings of the log-theta-lattice},
@@ -1594,6 +2131,10 @@ local fields}, arXiv:2609.19696v1, 17 September 2026.
 \bibitem[NSW]{NSW}
 J\"urgen Neukirch, Alexander Schmidt and Kay Wingberg, \emph{Cohomology of Number Fields}, 2nd ed., Grundlehren der
 mathematischen Wissenschaften 323, Springer, 2008; electronic edition 2.3 (May 2020), Chapter~VII, \S5, pp.~409--423.
+
+\bibitem[NSW-err]{NSWerr}
+Errata for: J.~Neukirch, A.~Schmidt and K.~Wingberg, \emph{Cohomology of Number Fields}, Online Edition~2.3, May
+2020; file dated 28 July 2026, \url{https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/}.
 
 \bibitem[SS]{SS}
 Peter Scholze and Jakob Stix, \emph{Why abc is still a conjecture}, 2018.
